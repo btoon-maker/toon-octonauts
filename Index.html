@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌊 Octonauts HQ Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --deep:#040f1c;--mid:#082038;--surf:#0e3258;
+  --teal:#00c8d8;--cyan:#52dce8;--yellow:#ffd166;
+  --coral:#ff5c72;--green:#06d6a0;--white:#eef8ff;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:var(--deep);color:var(--white);min-height:100vh;overflow-x:hidden;}
+
+/* ── Ocean ── */
+.ocean-bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 20% 0%,#082848 0%,#040f1c 60%);}
+.stars{position:fixed;inset:0;z-index:-1;background-image:radial-gradient(1px 1px at 10% 20%,rgba(255,255,255,.3),transparent),radial-gradient(1px 1px at 40% 60%,rgba(255,255,255,.2),transparent),radial-gradient(1px 1px at 70% 10%,rgba(255,255,255,.3),transparent),radial-gradient(1px 1px at 90% 80%,rgba(255,255,255,.2),transparent);}
+.bubble{position:fixed;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(82,220,232,.28),rgba(0,200,216,.06));border:1px solid rgba(82,220,232,.22);animation:bubbleRise linear infinite;z-index:-1;pointer-events:none;}
+@keyframes bubbleRise{0%{transform:translateY(100vh) translateX(0) scale(.3);opacity:0;}8%{opacity:.9;}88%{opacity:.7;}100%{transform:translateY(-100px) translateX(20px) scale(1);opacity:0;}}
+
+/* ── Header ── */
+header{text-align:center;padding:2.2rem 1rem .5rem;position:relative;}
+.logo{font-family:'Fredoka One',cursive;font-size:clamp(2.2rem,8vw,4.4rem);background:linear-gradient(125deg,#52dce8,#00c8d8 35%,#ffd166 75%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 20px rgba(0,200,216,.5));letter-spacing:3px;}
+.logo-sub{font-family:'Fredoka One',cursive;font-size:clamp(.75rem,2vw,1rem);color:rgba(82,220,232,.65);letter-spacing:5px;text-transform:uppercase;margin-top:.15rem;}
+.motto{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:.7rem;}
+.motto span{font-family:'Fredoka One',cursive;font-size:.9rem;letter-spacing:2px;color:var(--yellow);background:rgba(255,209,102,.07);border:1px solid rgba(255,209,102,.28);padding:.18rem .8rem;border-radius:50px;}
+.octo-alert{font-family:'Fredoka One',cursive;font-size:.82rem;letter-spacing:2px;color:rgba(82,220,232,.55);margin-top:.4rem;}
+
+/* ── Tabs ── */
+.tabs{display:flex;justify-content:center;gap:.7rem;margin:1.4rem auto 0;padding:0 1rem;flex-wrap:wrap;}
+.tab-btn{font-family:'Fredoka One',cursive;font-size:1rem;letter-spacing:1px;padding:.5rem 1.5rem;border-radius:50px;border:2px solid rgba(0,200,216,.4);background:rgba(0,200,216,.06);color:var(--cyan);cursor:pointer;transition:all .22s;}
+.tab-btn.active,.tab-btn:hover{background:var(--teal);color:#020e1c;border-color:var(--teal);box-shadow:0 0 14px rgba(0,200,216,.4);}
+.tab-btn:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;}
+
+/* Season sub-tabs */
+.season-tabs{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;margin:1rem 0 .5rem;padding:0 1rem;}
+.season-btn{font-family:'Fredoka One',cursive;font-size:.82rem;padding:.32rem 1rem;border-radius:50px;border:1.5px solid rgba(255,255,255,.18);background:transparent;color:rgba(255,255,255,.55);cursor:pointer;transition:all .2s;letter-spacing:.5px;}
+.season-btn.active,.season-btn:hover{background:rgba(255,255,255,.12);color:var(--white);border-color:rgba(255,255,255,.4);}
+
+/* ── Search ── */
+.search-bar{display:flex;justify-content:center;margin:.5rem 1rem .3rem;}
+.search-input{font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:700;padding:.5rem 1.2rem;border-radius:50px;border:2px solid rgba(0,200,216,.3);background:rgba(0,200,216,.07);color:var(--white);width:100%;max-width:380px;outline:none;transition:border-color .2s;}
+.search-input::placeholder{color:rgba(255,255,255,.35);}
+.search-input:focus{border-color:var(--teal);}
+
+/* ── Dashboard ── */
+.dashboard{max-width:1160px;margin:0 auto;padding:1rem 1.2rem 4rem;}
+.section{display:none;}.section.active{display:block;}
+.section-label{font-family:'Fredoka One',cursive;font-size:1.1rem;color:rgba(82,220,232,.55);text-align:center;letter-spacing:2px;margin-bottom:1.2rem;}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.85rem;}
+
+/* ── Card ── */
+.card{background:rgba(255,255,255,.05);border:1.5px solid rgba(0,200,216,.15);border-radius:var(--r);padding:1rem .6rem .85rem;text-align:center;cursor:pointer;transition:transform .26s cubic-bezier(.175,.885,.32,1.275),box-shadow .26s,border-color .26s,background .26s;position:relative;overflow:hidden;}
+.card:hover,.card:focus{transform:translateY(-6px) scale(1.04);border-color:var(--teal);background:rgba(0,200,216,.12);box-shadow:0 12px 30px rgba(0,0,0,.4),0 0 20px rgba(0,200,216,.2);outline:none;}
+.card:focus-visible{outline:3px solid var(--yellow);outline-offset:3px;}
+.card:active{transform:scale(.97);}
+.card-emoji{font-size:2.6rem;line-height:1;display:block;margin:0 auto .6rem;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3));}
+.card-img{width:80px;height:80px;margin:0 auto .6rem;display:flex;align-items:center;justify-content:center;}
+.card-img svg{width:100%;height:100%;}
+.card-name{font-family:'Fredoka One',cursive;font-size:.88rem;line-height:1.2;color:var(--white);}
+.card-sub{font-size:.65rem;font-weight:700;color:var(--cyan);margin-top:.18rem;text-transform:uppercase;letter-spacing:.4px;}
+.season-dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;}
+.s1-dot{background:#52dce8;}.s2-dot{background:#ffd166;}.s3-dot{background:#06d6a0;}.s4-dot{background:#ff5c72;}
+.card-hidden{display:none!important;}
+
+/* ── Overlay ── */
+.overlay{position:fixed;inset:0;background:rgba(4,15,28,.85);backdrop-filter:blur(8px);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity .28s;}
+.overlay.open{opacity:1;pointer-events:all;}
+.rpt-panel{background:linear-gradient(145deg,#082038 0%,#0e3258 100%);border:2px solid rgba(0,200,216,.45);border-radius:24px;max-width:720px;width:100%;max-height:90vh;overflow-y:auto;padding:1.8rem 1.8rem 1.5rem;position:relative;transform:scale(.88) translateY(18px);transition:transform .32s cubic-bezier(.175,.885,.32,1.275);box-shadow:0 28px 70px rgba(0,0,0,.55),0 0 50px rgba(0,200,216,.1);}
+.overlay.open .rpt-panel{transform:scale(1) translateY(0);}
+.close-btn{position:absolute;top:.9rem;right:.9rem;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--coral);background:transparent;color:var(--coral);font-size:1rem;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;line-height:1;}
+.close-btn:hover{background:var(--coral);color:white;}
+
+/* ── Report content ── */
+.rpt-badge{display:inline-block;font-family:'Fredoka One',cursive;font-size:.68rem;letter-spacing:3px;text-transform:uppercase;background:var(--teal);color:#020e1c;padding:.22rem .9rem;border-radius:50px;margin-bottom:.9rem;}
+.rpt-header{display:flex;gap:1.4rem;align-items:center;flex-wrap:wrap;margin-bottom:1.2rem;}
+.rpt-photo{width:150px;height:150px;flex-shrink:0;border-radius:14px;overflow:hidden;background:rgba(0,200,216,.08);border:2.5px solid rgba(0,200,216,.4);display:flex;align-items:center;justify-content:center;position:relative;}
+.rpt-photo img{width:100%;height:100%;object-fit:cover;}
+.rpt-photo .emoji-big{font-size:5rem;line-height:1;}
+.rpt-photo .loading-spin{width:32px;height:32px;border:3px solid rgba(0,200,216,.3);border-top-color:var(--teal);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.rpt-title-block{flex:1;min-width:160px;}
+.rpt-name{font-family:'Fredoka One',cursive;font-size:clamp(1.5rem,4.5vw,2rem);color:var(--yellow);line-height:1.05;}
+.rpt-species{font-size:.95rem;font-weight:700;color:var(--cyan);margin-top:.22rem;font-style:italic;}
+.rpt-role{font-size:.85rem;color:rgba(255,255,255,.65);margin-top:.14rem;}
+.rpt-desc{background:rgba(0,200,216,.07);border-left:4px solid var(--teal);border-radius:0 12px 12px 0;padding:.9rem 1rem;font-size:.97rem;line-height:1.65;margin-bottom:1rem;}
+.rpt-section{background:rgba(255,255,255,.04);border-radius:12px;padding:.95rem 1.1rem;margin-bottom:.9rem;}
+.rpt-section-title{font-family:'Fredoka One',cursive;font-size:.95rem;color:var(--teal);margin-bottom:.65rem;display:flex;align-items:center;gap:.4rem;}
+.fact-row{display:flex;gap:.65rem;margin-bottom:.5rem;align-items:flex-start;flex-wrap:wrap;}
+.fact-key{font-weight:800;font-size:.8rem;color:var(--yellow);min-width:105px;flex-shrink:0;}
+.fact-val{font-size:.87rem;color:rgba(255,255,255,.88);}
+.fun-list{list-style:none;padding:0;}
+.fun-list li{padding:.44rem 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.9rem;display:flex;gap:.5rem;}
+.fun-list li:last-child{border-bottom:none;}
+.rpt-catchphrase{background:rgba(255,209,102,.07);border:1.5px dashed rgba(255,209,102,.45);border-radius:10px;padding:.7rem 1rem;font-size:1rem;font-weight:800;font-style:italic;color:var(--yellow);text-align:center;margin-bottom:1.1rem;}
+.rpt-buttons{display:flex;gap:.65rem;flex-wrap:wrap;}
+.print-btn{flex:1;min-width:130px;font-family:'Fredoka One',cursive;font-size:.95rem;letter-spacing:1px;padding:.72rem 1.2rem;border-radius:50px;border:none;background:linear-gradient(135deg,#06d6a0,#049e76);color:white;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.4rem;transition:all .22s;}
+.print-btn:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(6,214,160,.4);}
+
+/* ── Season legend ── */
+.season-legend{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:.8rem;}
+.legend-item{display:flex;align-items:center;gap:.35rem;font-size:.78rem;font-weight:700;color:rgba(255,255,255,.6);}
+.legend-dot{width:10px;height:10px;border-radius:50%;}
+
+/* scrollbar */
+::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:rgba(255,255,255,.04);}::-webkit-scrollbar-thumb{background:var(--teal);border-radius:3px;}
+
+/* responsive */
+@media(max-width:520px){
+  .rpt-header{flex-direction:column;align-items:center;text-align:center;}
+  .rpt-panel{padding:1.3rem 1rem;}
+  .fact-key{min-width:90px;}
+  .cards-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.7rem;}
+}
+</style>
+</head>
+<body>
+<div class="ocean-bg"></div>
+<div class="stars"></div>
+
+<header>
+  <h1 class="logo">🌊 OCTONAUTS HQ</h1>
+  <p class="logo-sub">Underwater Explorer Command</p>
+  <div class="motto"><span>EXPLORE!</span><span>RESCUE!</span><span>PROTECT!</span></div>
+  <p class="octo-alert">— OCTO-ALERT! — OCTO-ALERT! —</p>
+</header>
+
+<div class="tabs" role="tablist">
+  <button class="tab-btn active" role="tab" id="tab-crew" onclick="showTab('crew')">👥 The Crew</button>
+  <button class="tab-btn" role="tab" id="tab-creatures" onclick="showTab('creatures')">🐠 Creature Reports</button>
+</div>
+
+<main class="dashboard">
+
+  <!-- CREW SECTION -->
+  <div id="section-crew" class="section active">
+    <p class="section-label">CLICK A CREW MEMBER FOR THEIR REPORT!</p>
+    <div class="cards-grid" id="crew-grid"></div>
+  </div>
+
+  <!-- CREATURES SECTION -->
+  <div id="section-creatures" class="section">
+    <div class="season-tabs" id="season-tabs">
+      <button class="season-btn active" onclick="filterSeason('all')">🌊 All Seasons</button>
+      <button class="season-btn" onclick="filterSeason('1')">🔵 Season 1</button>
+      <button class="season-btn" onclick="filterSeason('2')">🟡 Season 2</button>
+      <button class="season-btn" onclick="filterSeason('3')">🟢 Season 3</button>
+      <button class="season-btn" onclick="filterSeason('4')">🔴 Season 4</button>
+    </div>
+    <div class="search-bar">
+      <input class="search-input" type="search" placeholder="🔍 Search for a creature..." oninput="searchCreatures(this.value)" aria-label="Search creatures">
+    </div>
+    <div class="season-legend">
+      <div class="legend-item"><div class="legend-dot s1-dot"></div>Season 1</div>
+      <div class="legend-item"><div class="legend-dot s2-dot"></div>Season 2</div>
+      <div class="legend-item"><div class="legend-dot s3-dot"></div>Season 3</div>
+      <div class="legend-item"><div class="legend-dot s4-dot"></div>Season 4</div>
+    </div>
+    <div class="cards-grid" id="creatures-grid"></div>
+  </div>
+
+</main>
+
+<!-- Report overlay -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="rpt-panel" id="rpt-panel">
+    <button class="close-btn" onclick="closeReport()" aria-label="Close">✕</button>
+    <div id="rpt-content"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CHARACTER SVG ART — Show-accurate Octonauts characters
+   ============================================================ */
+const SVG = {
+barnacles:`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Captain's hat: blue with gold anchor -->
+  <rect x="30" y="5" width="40" height="15" rx="4" fill="#1a5cc8" stroke="#0e3e96" stroke-width="1.5"/>
+  <rect x="23" y="19" width="54" height="5" rx="2.5" fill="#1a5cc8" stroke="#0e3e96" stroke-width="1.5"/>
+  <circle cx="50" cy="12" r="5.5" fill="#ffd166" stroke="#c8a000" stroke-width="1.2"/>
+  <path d="M50 9 L50 15 M47 12 L53 12" stroke="#0e3e96" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="50" cy="12" r="2" fill="#0e3e96"/>
+  <!-- Bear ears -->
+  <circle cx="23" cy="36" r="11" fill="#ddeeff" stroke="#9ab8d0" stroke-width="1.5"/>
+  <circle cx="23" cy="36" r="7" fill="#ffcaca" stroke="none"/>
+  <circle cx="77" cy="36" r="11" fill="#ddeeff" stroke="#9ab8d0" stroke-width="1.5"/>
+  <circle cx="77" cy="36" r="7" fill="#ffcaca" stroke="none"/>
+  <!-- Head: white polar bear -->
+  <ellipse cx="50" cy="58" rx="30" ry="28" fill="#eef7ff" stroke="#9ab8d0" stroke-width="1.8"/>
+  <!-- Eyes -->
+  <circle cx="38" cy="52" r="7" fill="white" stroke="#222" stroke-width="1.5"/>
+  <circle cx="62" cy="52" r="7" fill="white" stroke="#222" stroke-width="1.5"/>
+  <circle cx="38.8" cy="53" r="4" fill="#1a2040"/>
+  <circle cx="62.8" cy="53" r="4" fill="#1a2040"/>
+  <circle cx="40" cy="51.5" r="1.4" fill="white"/>
+  <circle cx="64" cy="51.5" r="1.4" fill="white"/>
+  <!-- Muzzle -->
+  <ellipse cx="50" cy="67" rx="14" ry="11" fill="#c8e4ff" stroke="#9ab8d0" stroke-width="1.2"/>
+  <ellipse cx="50" cy="61.5" rx="5.5" ry="4" fill="#333"/>
+  <!-- Smile -->
+  <path d="M42 70 Q50 78 58 70" stroke="#555" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <!-- Octonaut uniform collar (blue) -->
+  <path d="M25 84 Q50 93 75 84" stroke="#1a5cc8" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <!-- Gold belt compass hint -->
+  <circle cx="50" cy="88" r="4" fill="#ffd166" stroke="#c8a000" stroke-width="1"/>
+</svg>`,
+
+kwazii:`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Cat ears: pointed orange -->
+  <polygon points="19,42 11,20 33,34" fill="#e8861a" stroke="#b85e08" stroke-width="1.5"/>
+  <polygon points="81,42 89,20 67,34" fill="#e8861a" stroke="#b85e08" stroke-width="1.5"/>
+  <polygon points="21,40 15,24 32,34" fill="#ffd8a0" stroke="none"/>
+  <polygon points="79,40 85,24 68,34" fill="#ffd8a0" stroke="none"/>
+  <!-- Head: orange tabby -->
+  <ellipse cx="50" cy="59" rx="31" ry="28" fill="#f0991c" stroke="#b85e08" stroke-width="1.8"/>
+  <!-- Tabby stripes on forehead -->
+  <path d="M38 36 Q43 32 50 33 Q57 32 62 36" stroke="#c86808" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M40 40 Q44 37 50 38 Q56 37 60 40" stroke="#c86808" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <!-- Distinctive slanted teal eyes -->
+  <ellipse cx="35" cy="52" rx="8" ry="9" transform="rotate(-8,35,52)" fill="white" stroke="#222" stroke-width="1.5"/>
+  <ellipse cx="65" cy="52" rx="8" ry="9" transform="rotate(8,65,52)" fill="white" stroke="#222" stroke-width="1.5"/>
+  <ellipse cx="35" cy="54" rx="4.5" ry="6" fill="#28b8d8"/>
+  <ellipse cx="65" cy="54" rx="4.5" ry="6" fill="#28b8d8"/>
+  <ellipse cx="35" cy="54.5" rx="2.5" ry="4" fill="#0a1830"/>
+  <ellipse cx="65" cy="54.5" rx="2.5" ry="4" fill="#0a1830"/>
+  <circle cx="36" cy="53" r="1" fill="white"/>
+  <circle cx="66" cy="53" r="1" fill="white"/>
+  <!-- Muzzle: cream -->
+  <ellipse cx="50" cy="68" rx="11" ry="8.5" fill="#fde8b0" stroke="#c09060" stroke-width="1"/>
+  <ellipse cx="50" cy="63.5" rx="4.5" ry="3" fill="#c84444"/>
+  <!-- Smile -->
+  <path d="M43 71 Q50 77 57 71" stroke="#b06820" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <!-- Whiskers -->
+  <line x1="24" y1="65" x2="6" y2="61" stroke="#888" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="24" y1="68" x2="6" y2="68" stroke="#888" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="24" y1="71" x2="6" y2="75" stroke="#888" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="76" y1="65" x2="94" y2="61" stroke="#888" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="76" y1="68" x2="94" y2="68" stroke="#888" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="76" y1="71" x2="94" y2="75" stroke="#888" stroke-width="1.2" stroke-linecap="round"/>
+  <!-- Orange neckerchief/bandana -->
+  <path d="M26 80 Q50 72 74 80 Q62 92 38 92 Z" fill="#e84c10" stroke="#b82c00" stroke-width="1.5"/>
+  <path d="M36 80 L36 92 M50 73 L50 92 M64 80 L64 92" stroke="#b82c00" stroke-width="1" fill="none"/>
+</svg>`,
+
+peso:`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Body: penguin shape dark blue/white -->
+  <ellipse cx="50" cy="70" rx="24" ry="22" fill="#1a2d54" stroke="#0e1e3a" stroke-width="1.8"/>
+  <ellipse cx="50" cy="72" rx="14" ry="16" fill="#f0f8ff" stroke="#c0c8d8" stroke-width="1"/>
+  <!-- Head -->
+  <ellipse cx="50" cy="44" rx="20" ry="18" fill="#1a2d54" stroke="#0e1e3a" stroke-width="1.8"/>
+  <!-- Eyes -->
+  <circle cx="41" cy="40" r="6" fill="white" stroke="#222" stroke-width="1.5"/>
+  <circle cx="59" cy="40" r="6" fill="white" stroke="#222" stroke-width="1.5"/>
+  <circle cx="41.5" cy="41" r="3.5" fill="#1a1a2e"/>
+  <circle cx="59.5" cy="41" r="3.5" fill="#1a1a2e"/>
+  <circle cx="43" cy="39.5" r="1.2" fill="white"/>
+  <circle cx="61" cy="39.5" r="1.2" fill="white"/>
+  <!-- Orange beak -->
+  <polygon points="50,49 45,54 55,54" fill="#f4a030" stroke="#c07010" stroke-width="1.2"/>
+  <!-- Little smile -->
+  <path d="M45 56 Q50 60 55 56" stroke="#c07010" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  <!-- Medical bag: red cross -->
+  <rect x="36" y="74" width="28" height="18" rx="5" fill="#e63946" stroke="#b52030" stroke-width="1.5"/>
+  <rect x="46" y="75" width="8" height="16" rx="2" fill="white"/>
+  <rect x="37" y="80.5" width="26" height="6" rx="2" fill="white"/>
+  <!-- Blue coat hint -->
+  <path d="M29 62 Q50 58 71 62" stroke="#2460b8" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>`,
+
+inkling:`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Octopus head: large round purple -->
+  <ellipse cx="50" cy="38" rx="30" ry="28" fill="#7b5ea7" stroke="#5c3e88" stroke-width="1.8"/>
+  <!-- Head bump on top -->
+  <ellipse cx="50" cy="20" rx="18" ry="14" fill="#8c6ec0" stroke="#5c3e88" stroke-width="1.2"/>
+  <!-- Spectacles -->
+  <circle cx="38" cy="33" r="9" fill="rgba(255,255,255,0.9)" stroke="#333" stroke-width="1.5"/>
+  <circle cx="62" cy="33" r="9" fill="rgba(255,255,255,0.9)" stroke="#333" stroke-width="1.5"/>
+  <line x1="47" y1="33" x2="53" y2="33" stroke="#333" stroke-width="1.5"/>
+  <line x1="20" y1="30" x2="29" y2="33" stroke="#333" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="71" y1="33" x2="80" y2="30" stroke="#333" stroke-width="1.2" stroke-linecap="round"/>
+  <!-- Eyes inside specs -->
+  <circle cx="38.5" cy="33.5" r="4.5" fill="#200a30"/>
+  <circle cx="62.5" cy="33.5" r="4.5" fill="#200a30"/>
+  <circle cx="40" cy="32" r="1.5" fill="white"/>
+  <circle cx="64" cy="32" r="1.5" fill="white"/>
+  <!-- Moustache / mouth area -->
+  <path d="M43 46 Q50 52 57 46" stroke="#5c3e88" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <!-- 8 tentacles at base -->
+  <path d="M24 60 Q16 74 14 88" stroke="#7b5ea7" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M32 63 Q26 78 26 92" stroke="#8c6ec0" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M40 65 Q38 80 38 94" stroke="#7b5ea7" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M50 66 Q50 82 50 97" stroke="#8c6ec0" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M60 65 Q62 80 62 94" stroke="#7b5ea7" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M68 63 Q74 78 74 92" stroke="#8c6ec0" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M76 60 Q84 74 86 88" stroke="#7b5ea7" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M17 58 Q8 70 6 86" stroke="#8c6ec0" stroke-width="5" fill="none" stroke-linecap="round"/>
+</svg>`,
+
+shellington:`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Sea otter: warm brown round head -->
+  <circle cx="22" cy="50" r="11" fill="#a06828" stroke="#7a4e18" stroke-width="1.5"/>
+  <circle cx="78" cy="50" r="11" fill="#a06828" stroke="#7a4e18" stroke-width="1.5"/>
+  <ellipse cx="50" cy="58" rx="32" ry="30" fill="#a06828" stroke="#7a4e18" stroke-width="1.8"/>
+  <!-- Lighter belly/muzzle area -->
+  <ellipse cx="50" cy="64" rx="20" ry="18" fill="#d4985a" stroke="#a06030" stroke-width="1"/>
+  <!-- Round glasses -->
+  <circle cx="37" cy="48" r="9" fill="rgba(255,255,255,0.88)" stroke="#444" stroke-width="1.8"/>
+  <circle cx="63" cy="48" r="9" fill="rgba(255,255,255,0.88)" stroke="#444" stroke-width="1.8"/>
+  <line x1="46" y1="48" x2="54" y2="48" stroke="#444" stroke-width="1.8"/>
+  <line x1="18" y1="45" x2="28" y2="48" stroke="#444" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="72" y1="48" x2="82" y2="45" stroke="#444" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Eyes inside glasses -->
+  <circle cx="37.5" cy="48.5" r="4.5" fill="#1a0800"/>
+  <circle cx="63.5" cy="48.5" r="4.5" fill="#1a0800"/>
+  <circle cx="39" cy="47" r="1.5" fill="white"/>
+  <circle cx="65" cy="47" r="1.5" fill="white"/>
+  <!-- Otter nose -->
+  <ellipse cx="50" cy="64" rx="5" ry="3.5" fill="#5a2a08"/>
+  <!-- Whiskers -->
+  <line x1="28" y1="63" x2="12" y2="60" stroke="#a06828" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="28" y1="66" x2="12" y2="67" stroke="#a06828" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="72" y1="63" x2="88" y2="60" stroke="#a06828" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="72" y1="66" x2="88" y2="67" stroke="#a06828" stroke-width="1.2" stroke-linecap="round"/>
+  <!-- Smile -->
+  <path d="M43 70 Q50 78 57 70" stroke="#7a4e18" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+</svg>`,
+
+dashi:`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Dachshund long floppy ears -->
+  <path d="M20 36 Q10 52 12 76 Q16 88 26 86 Q30 72 28 52" fill="#c49040" stroke="#8a6018" stroke-width="1.5"/>
+  <path d="M80 36 Q90 52 88 76 Q84 88 74 86 Q70 72 72 52" fill="#c49040" stroke="#8a6018" stroke-width="1.5"/>
+  <!-- Head: dachshund tan/brown -->
+  <ellipse cx="50" cy="50" rx="28" ry="24" fill="#d4a860" stroke="#a07030" stroke-width="1.8"/>
+  <!-- Darker top of head -->
+  <ellipse cx="50" cy="38" rx="20" ry="12" fill="#b88030" stroke="#8a6018" stroke-width="1"/>
+  <!-- Eyes -->
+  <circle cx="38" cy="46" r="6.5" fill="white" stroke="#222" stroke-width="1.5"/>
+  <circle cx="62" cy="46" r="6.5" fill="white" stroke="#222" stroke-width="1.5"/>
+  <circle cx="38.5" cy="47" r="4" fill="#1a0800"/>
+  <circle cx="62.5" cy="47" r="4" fill="#1a0800"/>
+  <circle cx="40" cy="45.5" r="1.3" fill="white"/>
+  <circle cx="64" cy="45.5" r="1.3" fill="white"/>
+  <!-- Long snout -->
+  <ellipse cx="50" cy="59" rx="11" ry="8" fill="#c49040" stroke="#8a6018" stroke-width="1"/>
+  <ellipse cx="50" cy="55" rx="4.5" ry="3" fill="#6a3010"/>
+  <path d="M44 62 Q50 68 56 62" stroke="#8a6018" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <!-- Purple Octonaut suit / camera -->
+  <rect x="32" y="70" width="36" height="24" rx="6" fill="#a050c0" stroke="#7830a0" stroke-width="1.5"/>
+  <!-- Camera lens on chest -->
+  <circle cx="50" cy="82" r="8" fill="#c070e0" stroke="#9040b8" stroke-width="1.5"/>
+  <circle cx="50" cy="82" r="5" fill="#7030a0" stroke="#9040b8" stroke-width="1"/>
+  <circle cx="50" cy="82" r="2.5" fill="#401060"/>
+  <circle cx="52" cy="80" r="1" fill="rgba(255,255,255,0.5)"/>
+</svg>`,
+
+tweak:`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Bunny ears: long upright -->
+  <ellipse cx="37" cy="14" rx="8" ry="20" fill="#f0c8b8" stroke="#d09080" stroke-width="1.5"/>
+  <ellipse cx="63" cy="14" rx="8" ry="20" fill="#f0c8b8" stroke="#d09080" stroke-width="1.5"/>
+  <ellipse cx="37" cy="14" rx="5" ry="16" fill="#ffcaca"/>
+  <ellipse cx="63" cy="14" rx="5" ry="16" fill="#ffcaca"/>
+  <!-- Goggles on forehead -->
+  <circle cx="37" cy="36" r="8" fill="#f0d060" stroke="#c08020" stroke-width="1.5"/>
+  <circle cx="63" cy="36" r="8" fill="#f0d060" stroke="#c08020" stroke-width="1.5"/>
+  <line x1="45" y1="36" x2="55" y2="36" stroke="#c08020" stroke-width="2"/>
+  <line x1="20" y1="34" x2="29" y2="36" stroke="#c08020" stroke-width="2" stroke-linecap="round"/>
+  <line x1="71" y1="36" x2="80" y2="34" stroke="#c08020" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="37" cy="36" r="5" fill="#c8e0f8"/>
+  <circle cx="63" cy="36" r="5" fill="#c8e0f8"/>
+  <!-- Head: peach/pink bunny -->
+  <ellipse cx="50" cy="60" rx="28" ry="25" fill="#f0c8b8" stroke="#d09080" stroke-width="1.8"/>
+  <!-- Eyes -->
+  <circle cx="38" cy="54" r="6" fill="white" stroke="#222" stroke-width="1.5"/>
+  <circle cx="62" cy="54" r="6" fill="white" stroke="#222" stroke-width="1.5"/>
+  <circle cx="38.5" cy="55" r="3.5" fill="#2a1800"/>
+  <circle cx="62.5" cy="55" r="3.5" fill="#2a1800"/>
+  <circle cx="40" cy="53.5" r="1.2" fill="white"/>
+  <circle cx="64" cy="53.5" r="1.2" fill="white"/>
+  <!-- Bunny nose -->
+  <ellipse cx="50" cy="65" rx="5" ry="3.5" fill="#e090a0" stroke="#c07080" stroke-width="1"/>
+  <path d="M43 68 Q50 74 57 68" stroke="#c07080" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <!-- Green overalls + wrench -->
+  <path d="M27 82 Q50 90 73 82" stroke="#3a9060" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <!-- Wrench -->
+  <line x1="78" y1="56" x2="90" y2="44" stroke="#aaa" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="91" cy="43" r="5" fill="#c8c8c8" stroke="#888" stroke-width="1.5"/>
+  <circle cx="91" cy="43" r="2.5" fill="#888"/>
+</svg>`,
+
+tunip:`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Leaf crown on head -->
+  <ellipse cx="38" cy="18" rx="8" ry="14" transform="rotate(-20,38,18)" fill="#50c060" stroke="#389040" stroke-width="1.5"/>
+  <ellipse cx="50" cy="14" rx="7" ry="14" fill="#68d878" stroke="#48a858" stroke-width="1.5"/>
+  <ellipse cx="62" cy="18" rx="8" ry="14" transform="rotate(20,62,18)" fill="#50c060" stroke="#389040" stroke-width="1.5"/>
+  <!-- Small round body: pale green vegimal -->
+  <ellipse cx="50" cy="55" rx="26" ry="24" fill="#b0e8a8" stroke="#78c870" stroke-width="1.8"/>
+  <!-- White belly -->
+  <ellipse cx="50" cy="60" rx="16" ry="18" fill="#d8f8d0" stroke="#a0d898" stroke-width="1"/>
+  <!-- Eyes: big and cute -->
+  <circle cx="40" cy="48" r="6" fill="white" stroke="#222" stroke-width="1.5"/>
+  <circle cx="60" cy="48" r="6" fill="white" stroke="#222" stroke-width="1.5"/>
+  <circle cx="40.5" cy="49" r="3.5" fill="#1a1a00"/>
+  <circle cx="60.5" cy="49" r="3.5" fill="#1a1a00"/>
+  <circle cx="41.5" cy="47.5" r="1.2" fill="white"/>
+  <circle cx="61.5" cy="47.5" r="1.2" fill="white"/>
+  <!-- Tiny nose -->
+  <ellipse cx="50" cy="57" rx="3" ry="2" fill="#a0c890"/>
+  <!-- Big smile -->
+  <path d="M41 62 Q50 70 59 62" stroke="#78c870" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <!-- Fish tail -->
+  <path d="M62 68 Q78 72 88 64 Q80 76 62 74 Z" fill="#98d888" stroke="#60b860" stroke-width="1.5"/>
+  <path d="M64 70 Q76 72 84 68" stroke="#78c870" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+</svg>`
+};
+
+/* ============================================================
+   CHARACTER DATA
+   ============================================================ */
+const characters = [
+  {id:'barnacles',name:'Captain Barnacles',species:'Polar Bear',role:'Captain & Leader',svgKey:'barnacles',
+   desc:'Captain Barnacles is the brave and kind leader of all the Octonauts! He grew up rolling in the snow in the Arctic Circle and loves diving into icy waters. He always makes sure his crew is safe and that every sea creature gets the help it needs. He can lift a giant clam with his bare paws!',
+   facts:[{k:'Species',v:'Polar Bear'},{k:'Rank',v:'Captain'},{k:'Home',v:'The Arctic Circle'},{k:'Favourite GUP',v:'GUP-A (Anglerfish shape)'},{k:'Superpower',v:'Polar Bear Strength'},{k:'Secret',v:'Scared of tight spaces!'}],
+   funFacts:['🎵 Plays the accordion – once attracted a whole pod of orcas!','🍫 Favourite kelp cake flavour is CHOCOLATE!','🧭 Wears an Octo-Compass on his belt','❄️ Has a twin sister named Bianca','🏋️ Was seen weightlifting to keep his strength up!'],
+   quote:'"Octonauts, to your stations!"'},
+  {id:'kwazii',name:'Kwazii',species:'Orange Cat',role:'Lieutenant & Daredevil',svgKey:'kwazii',
+   desc:'Kwazii is a daredevil cat with a mysterious pirate past! He is second-in-command of the Octonauts and loves nothing more than speeding through the ocean in his GUP-B. His grandfather is the legendary pirate Calico Jack!',
+   facts:[{k:'Species',v:'Tabby Cat'},{k:'Rank',v:'Lieutenant'},{k:'Pirate Grandad',v:'Calico Jack'},{k:'Favourite GUP',v:'GUP-B (Tiger Shark shape)'},{k:'Superpower',v:'Cat-like quickness'},{k:'Hates',v:'The cold – needs hot cocoa!'}],
+   funFacts:['⚓ Has a real mysterious pirate past!','🦈 His GUP-B can camouflage to look like a shark!','👁️ Has unique slanted eyes – unlike any other Octonaut','🌊 Once found a hidden golden city in the Amazon!','😾 Hates the cold and always needs hot cocoa before Arctic missions!'],
+   quote:'"Shiver me whiskers!"'},
+  {id:'peso',name:'Peso',species:'Penguin',role:'Medic & Doctor',svgKey:'peso',
+   desc:'Peso is the kind-hearted doctor of the Octonauts! He is always ready with his medical kit to help any sea creature that is hurt or sick. Even though he finds scary things frightening, Peso is incredibly brave when any animal needs his help.',
+   facts:[{k:'Species',v:'Penguin'},{k:'Rank',v:'Doctor & Medic'},{k:'Kit',v:'Always carries medical bag'},{k:'Favourite GUP',v:'GUP-E (Ambulance Guppy)'},{k:'Superpower',v:'Healing any creature'},{k:'Brother',v:'Pinto (wants to be medic too!)'}],
+   funFacts:['❤️ Captain Barnacles called him "the bravest Octonaut I\'ve ever met!"','💊 Never ever seen without his medical kit','😱 Doesn\'t like scary things but forgets fears when helping animals!','🐧 Little brother Pinto looks up to him and also wants to be a medic','🌟 Has helped creatures from tiny sea snails to giant whales!'],
+   quote:'"Never fear, Doctor Peso is here!"'},
+  {id:'inkling',name:'Professor Inkling',species:'Octopus',role:'Founder & Oceanographer',svgKey:'inkling',
+   desc:'Professor Inkling is the brilliant founder of the entire Octonauts organisation! This purple octopus knows more about the ocean than almost anyone on Earth. He has a delicate brain, so he usually helps from the Octopod\'s cosy library.',
+   facts:[{k:'Species',v:'Octopus'},{k:'Rank',v:'Professor & Founder'},{k:'Expertise',v:'Oceanography'},{k:'Location',v:'Octopod Library'},{k:'Superpower',v:'Ocean knowledge'},{k:'Nephew',v:'Squirt'}],
+   funFacts:['📚 Founded the entire Octonauts organisation!','🗺️ Knows more about the ocean than anyone!','🐙 Has 8 tentacles – handy for holding lots of books!','🧠 Has a very delicate brain that must be protected','🔭 Dreams of mapping every corner of every ocean'],
+   quote:'"Most fascinating!"'},
+  {id:'shellington',name:'Shellington',species:'Sea Otter',role:'Scientist & Field Researcher',svgKey:'shellington',
+   desc:'Shellington is the enthusiastic sea otter scientist of the Octonauts! He LOVES discovering new and rare creatures and always gets very excited about them. He often gets so interested in a creature that he forgets about the danger around him!',
+   facts:[{k:'Species',v:'Sea Otter'},{k:'Rank',v:'Field Scientist'},{k:'Expertise',v:'Marine Biology'},{k:'Sister',v:'Pearl (also a marine biologist!)'},{k:'Superpower',v:'Identifying rare creatures'},{k:'Flaw',v:'Gets distracted by cool animals!'}],
+   funFacts:['🔬 Gets EXTREMELY excited when he finds a new creature!','📖 The only non-Vegimal who speaks Vegimalese!','👓 Wears glasses to study tiny details','🦦 Accidentally got himself into danger just to study a cool creature!','🌊 Has discovered new species that nobody knew about before!'],
+   quote:'"Extraordinary!"'},
+  {id:'dashi',name:'Dashi',species:'Dachshund Dog',role:'Photographer & Computer Expert',svgKey:'dashi',
+   desc:'Dashi is the cheerful photographer and computer expert of the Octonauts! She takes all the official photos of the sea creatures they meet, and the stickers in the Creature Report books are HER photos! She also keeps all the Octopod\'s computers running.',
+   facts:[{k:'Species',v:'Dachshund Dog'},{k:'Rank',v:'Photographer & Comms'},{k:'Expertise',v:'Photography & Computers'},{k:'Sister',v:'Koshi'},{k:'Superpower',v:'Getting the perfect photo!'},{k:'Note',v:'All Creature Report photos are hers!'}],
+   funFacts:['📸 Takes all the official creature photos for the reports!','💻 Keeps all Octopod computers running','🐕 Dachshunds are sometimes called "sausage dogs"!','📡 Manages all radio communications from HQ','🎨 Her photos help real scientists learn about rare animals!'],
+   quote:'"Say kelp!"'},
+  {id:'tweak',name:'Tweak',species:'Rabbit',role:'Chief Engineer & Mechanic',svgKey:'tweak',
+   desc:'Tweak is the super-skilled bunny engineer who keeps all the Octonauts\' vehicles running! She builds new inventions, fixes the GUPs, and can solve almost any mechanical problem. She wears goggles and is almost always found in the Octopod\'s engine room.',
+   facts:[{k:'Species',v:'Rabbit'},{k:'Rank',v:'Chief Engineer'},{k:'Expertise',v:'Engineering & Mechanics'},{k:'Father',v:'Marsh (a park ranger)'},{k:'Superpower',v:'Fixing anything!'},{k:'Catchphrase',v:'"Buncha munchy crunchy carrots!"'}],
+   funFacts:['🔧 Can fix any GUP submarine no matter how broken it is!','🐰 Always has goggles ready for messy repair jobs','💡 Invents brand new gadgets for missions','🦈 Modified the GUP-B to have camouflage so it looks like a real shark!','🥕 Loves carrots almost as much as engines!'],
+   quote:'"Buncha munchy crunchy carrots!"'},
+  {id:'tunip',name:'Tunip',species:'Vegimal',role:'Head Cook & Helper',svgKey:'tunip',
+   desc:'Tunip is a Vegimal – a special creature that is HALF vegetable and HALF fish! The Vegimals are the cooks and helpers aboard the Octopod. They bake delicious kelp cakes and speak their own Vegimalese language. They are all named after vegetable-fish combinations!',
+   facts:[{k:'Species',v:'Vegimal (half turnip, half minnow!)'},{k:'Role',v:'Head Cook'},{k:'Language',v:'Vegimalese'},{k:'Expertise',v:'Kelp cake baking!'},{k:'Friends',v:'All the Vegimals!'},{k:'Understoood by',v:'Shellington only!'}],
+   funFacts:['🎂 Bakes the most amazing kelp cakes you\'ve ever tasted!','🌿 Is literally HALF turnip and HALF fish – incredible!','🐟 Speaks Vegimalese – only Shellington understands them!','👨‍🍳 Keeps the whole hungry crew fed on every mission','✨ Vegimals include Barrot, Codish, Grouber, Perchkin, and many more!'],
+   quote:'"Tunip! Tunip!"'}
+];
+
+/* ============================================================
+   ALL CREATURES — All 4 Seasons (~106 animals from the show)
+   ============================================================ */
+const creatures = [
+  /* ── SEASON 1 ── */
+  {id:'reef-lobster',name:'Reef Lobster',emoji:'🦞',season:'1',wiki:'Reef lobster',habitat:'Coral reefs',diet:'Algae, small invertebrates',facts:[{k:'Type',v:'Crustacean'},{k:'Special Move',v:'Crawls instead of swims!'},{k:'Home',v:'Lives on the sea floor'}],fun:['🦞 Crawls along the sea floor rather than swimming!','🏠 Lives in rocky crevices in coral reefs','🦀 Related to crabs and shrimps']},
+  {id:'giant-squid',name:'Giant Squid',emoji:'🦑',season:'1',wiki:'Giant squid',habitat:'Deep ocean',diet:'Fish, other squid',facts:[{k:'Type',v:'Cephalopod'},{k:'Size',v:'Up to 13 metres long!'},{k:'Eyes',v:'Biggest eyes of any animal!'}],fun:['👁️ Has the BIGGEST eyes of any animal on Earth!','🦑 Can grow as long as a bus!','🌊 Lives in the deep, dark ocean where few creatures go']},
+  {id:'walrus',name:'Walrus',emoji:'🦭',season:'1',wiki:'Walrus',habitat:'Arctic waters',diet:'Clams, mussels, worms',facts:[{k:'Type',v:'Marine Mammal'},{k:'Tusks',v:'Used to haul out of water!'},{k:'Home',v:'Arctic & subarctic'}],fun:['🦷 Their long tusks are used to pull themselves out of the water!','💪 Can use their tusks like an extra arm!','❄️ Live in the frozen Arctic with Captain Barnacles\'s home!']},
+  {id:'flying-fish',name:'Flying Fish',emoji:'🐟',season:'1',wiki:'Flying fish',habitat:'Warm oceans',diet:'Plankton, small fish',facts:[{k:'Type',v:'Fish'},{k:'Superpower',v:'Glides up to 200m through air!'},{k:'Speed',v:'Up to 70 km/h!'}],fun:['✈️ Can glide through the AIR up to 200 metres!','🏃 Use their powerful tails to launch out of the water','🐦 Their large fins act like wings to soar above the waves!']},
+  {id:'narwhal',name:'Narwhal',emoji:'🦄',season:'1',wiki:'Narwhal',habitat:'Arctic Ocean',diet:'Fish, squid, shrimp',facts:[{k:'Type',v:'Marine Mammal'},{k:'Tusk',v:'A really long tooth – up to 3m!'},{k:'Nickname',v:'"Unicorn of the Sea"'}],fun:['🦄 Called the "Unicorn of the Sea"!','🦷 Their spiral tusk is actually a giant tooth!','❄️ Barnacles\'s childhood friend Boris is a narwhal!']},
+  {id:'octopus',name:'Octopus',emoji:'🐙',season:'1',wiki:'Octopus',habitat:'All oceans',diet:'Crabs, shrimp, fish',facts:[{k:'Type',v:'Cephalopod'},{k:'Hearts',v:'THREE hearts!'},{k:'Blood',v:'Blue blood!'}],fun:['❤️❤️❤️ Has THREE hearts and BLUE blood!','🎨 Can change colour and texture in less than a second!','💨 Squirts ink at danger to make a getaway!']},
+  {id:'carrier-crab',name:'Carrier Crab',emoji:'🦀',season:'1',wiki:'Urchin crab',habitat:'Coral reefs',diet:'Algae, detritus',facts:[{k:'Type',v:'Crustacean'},{k:'Trick',v:'Carries a sea urchin as a shield!'},{k:'Home',v:'Tropical coral reefs'}],fun:['🛡️ Carries a sea urchin on its back as a spiky shield!','🦀 The urchin\s spines protect the crab from predators','🤝 Both crab and urchin help each other survive!']},
+  {id:'humpback-whale-albino',name:'Albino Humpback Whale',emoji:'🐋',season:'1',wiki:'Humpback whale',habitat:'All oceans',diet:'Krill, small fish',facts:[{k:'Type',v:'Marine Mammal'},{k:'Song',v:'Sings for up to 24 hours!'},{k:'Special',v:'Migaji – famous real albino whale!'}],fun:['🎵 Sings songs that can be heard hundreds of kilometres away!','⚪ An albino whale is extremely rare – it\'s white instead of grey!','🌊 The famous real albino humpback is called "Migaloo"!']},
+  {id:'remipede',name:'Remipede',emoji:'🦐',season:'1',wiki:'Remipedia',habitat:'Underwater caves',diet:'Other invertebrates',facts:[{k:'Type',v:'Crustacean'},{k:'Home',v:'Dark underwater caves'},{k:'Special',v:'Venomous! Can inject venom!'}],fun:['☠️ One of the only venomous crustaceans in the world!','🕳️ Lives in completely dark underwater caves','🔬 Was only discovered by scientists in 1981 – very new to science!']},
+  {id:'orca',name:'Orca',emoji:'🐳',season:'1',wiki:'Orca',habitat:'All oceans',diet:'Fish, seals, other whales',facts:[{k:'Type',v:'Marine Mammal'},{k:'Nickname',v:'"Killer Whale"'},{k:'Family',v:'Live in close family pods'}],fun:['👨‍👩‍👧‍👦 Live in very close family groups called pods!','🧠 One of the most intelligent animals on Earth!','🎵 Each pod has its own unique language of calls!']},
+  {id:'blobfish',name:'Blobfish',emoji:'🐡',season:'1',wiki:'Blobfish',habitat:'Deep ocean (600-1200m)',diet:'Sea urchins, crabs',facts:[{k:'Type',v:'Deep-sea fish'},{k:'Appearance',v:'Looks droopy – because it\'s decompressed!'},{k:'Depth',v:'Lives 600-1200m deep!'}],fun:['😮 Only looks blobby and droopy OUTSIDE the water – pressure decompresses it!','🌊 At the right depth, it actually looks like a normal fish!','🏆 Was once voted the world\'s ugliest animal!']},
+  {id:'decorator-crab',name:'Decorator Crab',emoji:'🦀',season:'1',wiki:'Decorator crab',habitat:'Coral reefs & rocky shores',diet:'Algae, plankton',facts:[{k:'Type',v:'Crustacean'},{k:'Trick',v:'Decorates its shell with corals!'},{k:'Purpose',v:'Camouflage and defence!'}],fun:['🎨 Sticks bits of coral, seaweed, and sponge onto its shell!','🥷 The decorations make it almost invisible on the reef!','♻️ Changes its decorations as it grows into new shells!']},
+  {id:'whale-shark',name:'Whale Shark',emoji:'🦈',season:'1',wiki:'Whale shark',habitat:'Warm tropical oceans',diet:'Plankton, krill, small fish',facts:[{k:'Type',v:'Fish (not a whale!)'},{k:'Size',v:'Up to 12 metres – biggest fish!'},{k:'Diet',v:'Filter feeds on plankton!'}],fun:['🐳 Biggest fish in the ENTIRE ocean – but totally harmless!','🍤 Eats only tiny plankton by swimming with mouth open wide!','🫦 Has over 300 rows of tiny teeth but doesn\'t use them to eat!']},
+  {id:'cookiecutter-shark',name:'Cookiecutter Shark',emoji:'🦈',season:'1',wiki:'Cookiecutter shark',habitat:'Deep, warm oceans',diet:'Takes cookie-shaped bites from larger animals',facts:[{k:'Type',v:'Shark'},{k:'Size',v:'Only 50cm – tiny shark!'},{k:'Superpower',v:'Bites cookie shapes out of big animals!'}],fun:['🍪 Bites perfect COOKIE-SHAPED holes out of big whales and sharks!','💡 Glows in the dark to attract prey!','😲 Even bites submarines and underwater cables!']},
+  {id:'jellyfish',name:'Jellyfish',emoji:'🪼',season:'1',wiki:'Jellyfish',habitat:'All oceans',diet:'Plankton, small fish',facts:[{k:'Type',v:'Cnidarian'},{k:'Body',v:'95% water!'},{k:'Stings',v:'Tentacles have stinging cells!'}],fun:['🧠 Has NO brain, NO heart, and NO bones!','💧 Body is 95% water!','⚡ Tentacles fire tiny stinging darts to catch food!']},
+  {id:'sailfish',name:'Sailfish',emoji:'🐟',season:'1',wiki:'Sailfish',habitat:'Tropical & subtropical oceans',diet:'Fish, squid, octopus',facts:[{k:'Type',v:'Fish'},{k:'Speed',v:'Fastest fish – 110 km/h!'},{k:'Feature',v:'Giant sail-like dorsal fin!'}],fun:['🏎️ The FASTEST fish in the ocean at up to 110 km/h!','⛵ Has a giant fin on its back that looks like a sail!','🗡️ Uses its long pointed bill to slash at schools of fish!']},
+  {id:'vampire-squid',name:'Vampire Squid',emoji:'🦑',season:'1',wiki:'Vampire squid',habitat:'Deep ocean (600-900m)',diet:'Marine snow (dead particles)',facts:[{k:'Type',v:'Cephalopod'},{k:'Home',v:'Deep ocean oxygen minimum zone'},{k:'Name',v:'Named for its cloak-like webbing!'}],fun:['🧛 Named "vampire" because of its dark cloak-like webbing!','🌊 Lives in one of the most extreme places in the ocean!','✨ Can turn itself inside-out to look like a different shape!']},
+  {id:'humuhumunukunukuapua',name:"Humuhumunukunukuapua'a",emoji:'🐠',season:'1',wiki:"Humuhumunukunukuapuaa",habitat:'Hawaiian coral reefs',diet:'Algae, small invertebrates',facts:[{k:'Type',v:'Fish (Triggerfish)'},{k:'Name',v:"World's longest fish name!"},{k:'Home',v:'Hawaiian reefs – Hawaii\'s state fish!'}],fun:["🌺 Hawaii's official state fish!",'📏 Has possibly the longest name of any animal!','🔵 Has stunning electric blue and yellow stripes!']},
+  {id:'giant-spider-crab',name:'Giant Spider Crab',emoji:'🦀',season:'1',wiki:'Japanese spider crab',habitat:'Deep Pacific Ocean',diet:'Shellfish, dead animals, plants',facts:[{k:'Type',v:'Crustacean'},{k:'Size',v:'Leg span up to 3.7 metres!'},{k:'Home',v:'Deep North Pacific Ocean'}],fun:['🕷️ Has a leg span of nearly FOUR metres – biggest arthropod!','🦀 Despite its size, it is quite gentle and slow-moving!','🌊 Lives in very deep, cold Pacific waters near Japan!']},
+  {id:'hermit-crab',name:'Hermit Crab',emoji:'🐚',season:'1',wiki:'Hermit crab',habitat:'Oceans & shorelines worldwide',diet:'Algae, plankton, worms',facts:[{k:'Type',v:'Crustacean'},{k:'Home',v:'Lives in stolen shells!'},{k:'Trick',v:'Swaps to a new shell as it grows!'}],fun:['🏠 Uses empty snail shells as a portable home!','📦 Must find a bigger shell when it grows too big for its old one!','🎭 Sometimes hermit crabs form a chain to pass shells around!']},
+  {id:'pilot-fish',name:'Pilot Fish & Whitetip Shark',emoji:'🐟',season:'1',wiki:'Pilot fish',habitat:'Tropical & subtropical seas',diet:'Parasites, scraps from shark',facts:[{k:'Type',v:'Fish'},{k:'Partnership',v:'Cleans parasites off sharks!'},{k:'Protection',v:'Sharks protect pilot fish!'}],fun:['🤝 Lives right next to sharks and eats their parasites!','🛡️ The shark protects the pilot fish from other predators!','🐠 Can swim beside the same shark for years!']},
+  {id:'beluga-whale',name:'Beluga Whale',emoji:'🐳',season:'1',wiki:'Beluga whale',habitat:'Arctic & subarctic',diet:'Fish, squid, crustaceans',facts:[{k:'Type',v:'Marine Mammal'},{k:'Colour',v:'Pure white as adults!'},{k:'Nickname',v:'"Canaries of the Sea"'}],fun:['🎵 Makes over 50 different sounds – whistles, clicks and chirps!','🤸 Can turn its head in any direction unlike most whales!','🍼 Born grey – turn white as they grow up!']},
+  {id:'sea-cucumber',name:'Snot Sea Cucumber',emoji:'🥒',season:'1',wiki:'Sea cucumber',habitat:'Ocean floors worldwide',diet:'Dead particles, algae',facts:[{k:'Type',v:'Echinoderm'},{k:'Defence',v:'Shoots sticky gooey threads!'},{k:'Note',v:'Related to sea stars!'}],fun:['🤧 When scared, shoots sticky gooey threads called "sea snot"!','♻️ Recycles dead matter on the sea floor – nature\'s cleaner!','😳 Can breathe through its bottom!']},
+  {id:'leatherback-turtle',name:'Leatherback Sea Turtle',emoji:'🐢',season:'1',wiki:'Leatherback sea turtle',habitat:'All oceans',diet:'Mostly jellyfish',facts:[{k:'Type',v:'Reptile'},{k:'Size',v:'Largest sea turtle – up to 2m!'},{k:'Special',v:'Has a leathery shell, not hard!'}],fun:['🍽️ Loves to eat jellyfish – eats hundreds every day!','🏊 Can dive deeper than 1000 metres!','🐢 Has a flexible leathery shell instead of a hard one!']},
+  {id:'hagfish',name:'Slime Eel (Hagfish)',emoji:'🐍',season:'1',wiki:'Hagfish',habitat:'Deep ocean floors',diet:'Dead fish, worms',facts:[{k:'Type',v:'Jawless fish'},{k:'Defence',v:'Makes HUGE clouds of slime!'},{k:'Weird Fact',v:'Can tie itself in a knot!'}],fun:['🤢 Can fill a bucket with slime in seconds – their best defence!','🎀 Can tie its own body in a knot to escape predators!','🔬 Has been around for 300 million years – older than dinosaurs!']},
+  {id:'sea-star',name:'Sea Star',emoji:'⭐',season:'1',wiki:'Starfish',habitat:'Ocean floors worldwide',diet:'Mussels, clams, snails',facts:[{k:'Type',v:'Echinoderm'},{k:'Superpower',v:'Regrows lost arms!'},{k:'Arms',v:'Usually 5, can have up to 40!'}],fun:['✨ Can REGROW a lost arm – and sometimes the arm grows a whole new body!','👁️ Has an eye at the tip of EACH arm!','🍽️ Pushes its stomach OUT of its body to digest food!']},
+  {id:'comb-jelly',name:'Comb Jelly',emoji:'🪼',season:'1',wiki:'Ctenophora',habitat:'All oceans',diet:'Small fish, plankton',facts:[{k:'Type',v:'Ctenophore (not a true jellyfish!)'},{k:'Glow',v:'Creates rainbow light effects!'},{k:'Special',v:'No stinging cells – harmless!'}],fun:['🌈 Makes beautiful rainbow-coloured light effects as it swims!','💡 Bioluminescent – glows in the dark!','✅ Has no stinging cells so completely harmless to touch!']},
+  {id:'snapping-shrimp',name:'Snapping Shrimp',emoji:'🦐',season:'1',wiki:'Snapping shrimp',habitat:'Tropical & subtropical seas',diet:'Small fish, plankton',facts:[{k:'Type',v:'Crustacean'},{k:'Superpower',v:'Creates a shockwave with its claw!'},{k:'Sound',v:'One of the loudest animals in the sea!'}],fun:['💥 Snaps its claw so fast it creates a shockwave bubble!','🔊 One of the loudest animals in the entire ocean!','⚡ The snap creates a flash of light for a tiny moment!']},
+  {id:'elephant-seal',name:'Elephant Seal',emoji:'🦭',season:'1',wiki:'Elephant seal',habitat:'Pacific coasts & open ocean',diet:'Fish, squid, rays',facts:[{k:'Type',v:'Marine Mammal'},{k:'Size',v:'Males up to 2,200kg!'},{k:'Nose',v:'Giant inflatable trunk-like nose!'}],fun:['🐘 Named for the males\' huge elephant-like noses!','😴 Can sleep underwater while slowly sinking!','🤿 Can dive over 1500m and hold breath for 2 hours!']},
+  {id:'sardine',name:'Sardine',emoji:'🐟',season:'1',wiki:'Sardine',habitat:'Atlantic, Pacific, Mediterranean',diet:'Plankton, small crustaceans',facts:[{k:'Type',v:'Fish'},{k:'School',v:'Swim in massive schools!'},{k:'Superpower',v:'School confuses predators!'}],fun:['🌀 Swim in schools of millions to confuse predators!','🔄 A school of sardines moves like one giant creature!','🐟 One of the most important fish in ocean food chains!']},
+  {id:'moray-eel',name:'Eel / Moray Eel',emoji:'🐍',season:'1',wiki:'Moray eel',habitat:'Tropical coral reefs',diet:'Fish, crustaceans, octopus',facts:[{k:'Type',v:'Fish'},{k:'Jaws',v:'Has a SECOND set of jaws inside!'},{k:'Special',v:'Works as a team with grouper fish!'}],fun:['😱 Has a SECOND set of jaws inside its throat that grab prey!','🤝 Teams up with grouper fish to hunt – they signal to each other!','🏠 Lives in rocky crevices and caves in coral reefs!']},
+  {id:'dolphin',name:'Dolphin',emoji:'🐬',season:'1',wiki:'Dolphin',habitat:'All oceans',diet:'Fish, squid, crustaceans',facts:[{k:'Type',v:'Marine Mammal'},{k:'Intelligence',v:'One of the smartest animals!'},{k:'Sound',v:'Uses echolocation to find food!'}],fun:['🔊 Uses echolocation – makes sounds and listens to the echoes!','🤝 One of the most intelligent animals on Earth!','😄 Dolphins are known to play and have fun!']},
+  {id:'parrotfish',name:'Parrotfish',emoji:'🐠',season:'1',wiki:'Parrotfish',habitat:'Tropical coral reefs',diet:'Coral, algae',facts:[{k:'Type',v:'Fish'},{k:'Superpower',v:'Poos out white sand!'},{k:'Role',v:'Creates tropical beach sand!'}],fun:['🏖️ Creates tropical beach SAND by pooing after eating coral!','😴 Sleeps inside a bubble of its own mucus (slime)!','🔄 Can change sex and colour as it grows!']},
+  {id:'torpedo-ray',name:'Electric Torpedo Ray',emoji:'⚡',season:'1',wiki:'Electric ray',habitat:'Warm seas, sandy floors',diet:'Small fish',facts:[{k:'Type',v:'Ray (Elasmobranch)'},{k:'Superpower',v:'Generates electric shocks!'},{k:'Voltage',v:'Up to 220 volts!'}],fun:['⚡ Can generate electric shocks up to 220 volts!','🎣 Uses electricity to stun fish before eating them!','💤 Torpedo shaped – can knock a person off their feet!']},
+  {id:'blue-whale',name:'Blue Whale',emoji:'🐋',season:'1',wiki:'Blue whale',habitat:'All oceans',diet:'Krill',facts:[{k:'Type',v:'Marine Mammal'},{k:'Size',v:'Biggest animal EVER – 30m!'},{k:'Heart',v:'Size of a small car!'}],fun:['🌍 The BIGGEST animal that has EVER lived on Earth!','🎵 Can sing as loud as a jet engine – heard 1600km away!','🍤 Eats up to 40 million krill every single day!']},
+  {id:'seahorse',name:'Seahorse',emoji:'🐴',season:'1',wiki:'Seahorse',habitat:'Tropical & temperate seas',diet:'Tiny shrimp, plankton',facts:[{k:'Type',v:'Fish'},{k:'Special',v:'DADS carry the babies!'},{k:'Trick',v:'Camouflages to match surroundings!'}],fun:['👨 The DADDY carries and gives birth to the babies!','🌀 Uses curly tail to grip sea grass so it doesn\'t drift away!','👁️ Each eye moves independently – can look two ways at once!']},
+  {id:'anemone',name:'Sea Anemone',emoji:'🌺',season:'1',wiki:'Sea anemone',habitat:'All oceans',diet:'Fish, shrimp, plankton',facts:[{k:'Type',v:'Cnidarian'},{k:'Home',v:'Anchored to rocks & reef'},{k:'Relationship',v:'Clownfish live inside them!'}],fun:['🏠 Clownfish live inside their stinging tentacles – immune to the stings!','🌸 Look like flowers but are actually animals!','⚡ Tentacles fire tiny stinging darts to catch passing fish!']},
+  {id:'cuttlefish',name:'Cuttlefish',emoji:'🦑',season:'1',wiki:'Cuttlefish',habitat:'Shallow tropical & subtropical seas',diet:'Fish, crabs, shrimp',facts:[{k:'Type',v:'Cephalopod'},{k:'Superpower',v:'Can change colour in an instant!'},{k:'Irony',v:'Colour-blind despite amazing camouflage!'}],fun:['🎨 Can create mesmerising rippling colour patterns on its skin!','😂 Is COMPLETELY colour-blind despite its incredible camouflage!','🦴 Has a bone inside (the cuttlebone!) that helps it float!']},
+  {id:'lemon-shark',name:'Lemon Shark',emoji:'🦈',season:'1',wiki:'Lemon shark',habitat:'Subtropical shallow waters',diet:'Fish, rays, crustaceans',facts:[{k:'Type',v:'Shark'},{k:'Colour',v:'Yellow-brownish – like a lemon!'},{k:'Social',v:'More social than most sharks!'}],fun:['🍋 Named for its yellowish skin colour!','🤝 More social than most sharks – lives in groups!','🐢 Young lemon sharks return to the same nursery each year!']},
+  {id:'spookfish',name:'Spookfish (Barreleye)',emoji:'👁️',season:'1',wiki:'Barreleye',habitat:'Deep ocean (400-800m)',diet:'Jellyfish, small fish',facts:[{k:'Type',v:'Deep-sea fish'},{k:'Eyes',v:'See-through head with barrel eyes!'},{k:'Special',v:'Eyes point upwards to spot prey!'}],fun:['😱 Has a completely transparent (see-through) head!','🔭 Its tube-shaped eyes point UPWARDS to look for prey above!','✨ Glowing organs inside its see-through head!']},
+  {id:'oarfish',name:'Oarfish',emoji:'🐟',season:'1',wiki:'Oarfish',habitat:'Open ocean, deep water',diet:'Squid, fish, crustaceans',facts:[{k:'Type',v:'Fish'},{k:'Size',v:'Longest bony fish – up to 11m!'},{k:'Myth',v:'Said to be the "sea serpent" of legends!'}],fun:['🐉 May be the source of ancient sea serpent legends!','📏 The longest bony fish in the world – up to 11 metres!','🌊 Rarely seen alive – usually found washed up on beaches!']},
+  {id:'blenny',name:'Combtooth Blenny',emoji:'🐠',season:'1',wiki:'Combtooth blenny',habitat:'Tropical coral reefs',diet:'Algae, small invertebrates',facts:[{k:'Type',v:'Fish'},{k:'Special',v:'Can move both eyes independently!'},{k:'Home',v:'Lives in tiny holes in coral!'}],fun:['👁️ Can move each eye completely independently!','🏠 Makes its home in tiny holes and crevices in the reef!','🦷 Named for their comb-like teeth used to scrape algae!']},
+  {id:'marine-iguana',name:'Marine Iguana',emoji:'🦎',season:'1',wiki:'Marine iguana',habitat:'Galápagos Islands',diet:'Marine algae',facts:[{k:'Type',v:'Reptile'},{k:'Special',v:'Only lizard that swims in the sea!'},{k:'Home',v:'Only found in the Galápagos!'}],fun:['🌊 The ONLY lizard in the world that swims in the ocean!','❄️ Must warm up on rocks after every cold dive!','🤧 Sneezes out excess salt from its nose!']},
+  {id:'lanternshark',name:'Dwarf Lanternshark',emoji:'🦈',season:'1',wiki:'Dwarf lanternshark',habitat:'Caribbean deep water',diet:'Shrimp, small fish',facts:[{k:'Type',v:'Shark'},{k:'Size',v:'Smallest shark – only 21cm!'},{k:'Superpower',v:'Glows in the dark!'}],fun:['🌟 The SMALLEST shark in the world – fits in your hand!','💡 Glows in the dark (bioluminescent)!','🌊 Lives in deep Caribbean waters']},
+  {id:'penguin',name:'Penguin',emoji:'🐧',season:'1',wiki:'Penguin',habitat:'Southern hemisphere',diet:'Fish, krill, squid',facts:[{k:'Type',v:'Bird'},{k:'Special',v:'Flies through water, not air!'},{k:'Note',v:'Peso is a penguin!'}],fun:['🏊 "Flies" through the water at up to 36 km/h!','🌡️ Emperor penguins survive -50°C Antarctic winters!','🥚 Both parents take turns keeping the egg warm!']},
+  /* ── SEASON 2 ── */
+  {id:'great-white',name:'Great White Shark',emoji:'🦈',season:'2',wiki:'Great white shark',habitat:'Coastal & offshore waters',diet:'Fish, seals, sea lions',facts:[{k:'Type',v:'Shark'},{k:'Size',v:'Up to 6 metres long!'},{k:'Sense',v:'Can detect blood 5km away!'}],fun:['🩸 Can smell blood 5 kilometres away!','🦷 Loses and regrows thousands of teeth in its lifetime!','🏊 Swims 56 km/h – faster than an Olympic sprinter!']},
+  {id:'sea-krait',name:'Sea Krait (Sea Snake)',emoji:'🐍',season:'2',wiki:'Sea krait',habitat:'Indian & Pacific Ocean coasts',diet:'Eels, small fish',facts:[{k:'Type',v:'Reptile (venomous)'},{k:'Venom',v:'Very venomous but rarely bites!'},{k:'Special',v:'Must come to surface to breathe!'}],fun:['☠️ One of the most venomous snakes in the world!','🌊 Swims like a sea creature but must breathe air!','🍽️ Its favourite food is eels – sneaks into their holes to catch them!']},
+  {id:'adelie-penguin',name:'Adelie Penguin',emoji:'🐧',season:'2',wiki:'Adelie penguin',habitat:'Antarctica',diet:'Krill, fish',facts:[{k:'Type',v:'Bird'},{k:'Home',v:'Antarctica only!'},{k:'Speed',v:'Toboggan on their bellies!'}],fun:['🛷 Toboggan on their bellies on snow to travel faster!','🧊 Live in Antarctica – one of the harshest places on Earth!','🎩 Named after the Adélie Land region of Antarctica!']},
+  {id:'coconut-crab',name:'Coconut Crab',emoji:'🦀',season:'2',wiki:'Coconut crab',habitat:'Indian & Pacific Ocean islands',diet:'Coconuts, fruit, carrion',facts:[{k:'Type',v:'Crustacean'},{k:'Superpower',v:'Cracks open coconuts with its claws!'},{k:'Size',v:'Biggest land invertebrate!'}],fun:['🥥 Can crack open hard coconuts with its massive claws!','🌴 Biggest land invertebrate in the world – up to 4kg!','🌙 Mostly comes out at night!']},
+  {id:'colossal-squid',name:'Colossal Squid',emoji:'🦑',season:'2',wiki:'Colossal squid',habitat:'Deep Southern Ocean',diet:'Fish, other squid',facts:[{k:'Type',v:'Cephalopod'},{k:'Size',v:'Bigger than giant squid – 14m!'},{k:'Eyes',v:'Biggest eyes of any animal – 30cm!'}],fun:['👁️ Has eyes the size of basketballs – 30cm across!','🏆 Heavier and longer than even the giant squid!','🌊 Lives in the deepest, coldest Southern Ocean waters!']},
+  {id:'jawfish',name:'Jawfish',emoji:'🐟',season:'2',wiki:'Jawfish',habitat:'Tropical Atlantic coral reefs',diet:'Small invertebrates, plankton',facts:[{k:'Type',v:'Fish'},{k:'Superpower',v:'Dad keeps eggs in his MOUTH!'},{k:'Home',v:'Burrows in sandy sea floor!'}],fun:['👄 Dads keep their eggs safe inside their MOUTH until they hatch!','🏠 Builds a home burrow in sandy sea floors!','🤸 Can swim backwards into its hole to hide!']},
+  {id:'swordfish',name:'Swordfish',emoji:'🐟',season:'2',wiki:'Swordfish',habitat:'Tropical & temperate oceans',diet:'Fish, squid, octopus',facts:[{k:'Type',v:'Fish'},{k:'Weapon',v:'Long sword-like bill!'},{k:'Speed',v:'One of the fastest fish!'}],fun:['⚔️ Uses its sword-like bill to slash at schools of fish!','🌡️ Has a special organ to heat its eyes and brain in cold water!','🏎️ Can swim up to 97 km/h in short bursts!']},
+  {id:'fiddler-crab',name:'Fiddler Crab',emoji:'🦀',season:'2',wiki:'Fiddler crab',habitat:'Tropical beaches & mangroves',diet:'Algae, bacteria from sand',facts:[{k:'Type',v:'Crustacean'},{k:'Feature',v:'One claw is HUGE!'},{k:'Use',v:'Big claw used for signalling!'}],fun:['🎻 Named because it waves its giant claw like a fiddler!','💪 One claw can be half its total body weight!','🤲 Uses the giant claw to signal to other crabs!']},
+  {id:'pufferfish',name:'Porcupine Pufferfish',emoji:'🐡',season:'2',wiki:'Porcupine fish',habitat:'Tropical coral reefs',diet:'Sea urchins, mollusks, hermit crabs',facts:[{k:'Type',v:'Fish'},{k:'Defence',v:'Puffs up and spines stick out!'},{k:'Poison',v:'Contains deadly tetrodotoxin!'}],fun:['🌟 Puffs up like a spiky ball when threatened!','☠️ Contains one of the deadliest poisons in the world!','😮 Can inflate to more than double its normal size!']},
+  {id:'manta-ray',name:'Manta Ray',emoji:'🌊',season:'2',wiki:'Manta ray',habitat:'Tropical & subtropical seas',diet:'Plankton, krill',facts:[{k:'Type',v:'Ray (cartilaginous fish)'},{k:'Size',v:'Wingspan up to 7 metres!'},{k:'Intelligence',v:'One of the most intelligent fish!'}],fun:['🧠 Has the biggest brain-to-body ratio of any fish!','🌊 Leaps completely out of the water – belly-flops back in!','🤝 Often visits cleaning stations to have parasites removed!']},
+  {id:'sperm-whale',name:'Sperm Whale',emoji:'🐋',season:'2',wiki:'Sperm whale',habitat:'Deep oceans worldwide',diet:'Giant squid, fish',facts:[{k:'Type',v:'Marine Mammal'},{k:'Brain',v:'Biggest brain of any animal!'},{k:'Dive',v:'Can dive 2000m deep!'}],fun:['🧠 Has the BIGGEST brain of any animal ever!','🌊 Can dive 2000 metres deep and hold breath for 90 minutes!','💀 Was famously hunted for waxy spermaceti in its head!']},
+  {id:'long-arm-squid',name:'Long-arm Squid',emoji:'🦑',season:'2',wiki:'Squid',habitat:'Open ocean',diet:'Fish, crustaceans',facts:[{k:'Type',v:'Cephalopod'},{k:'Feature',v:'Two very long arms + 8 shorter!'},{k:'Speed',v:'Jet propulsion – very fast!'}],fun:['🦑 Has two super-long tentacles for grabbing prey!','💨 Uses jet propulsion – squirts water to zoom through the sea!','🌊 Often seen in huge groups near the ocean surface at night!']},
+  {id:'bowhead-whale',name:'Bowhead Whale',emoji:'🐋',season:'2',wiki:'Bowhead whale',habitat:'Arctic & subarctic',diet:'Plankton, krill, copepods',facts:[{k:'Type',v:'Marine Mammal'},{k:'Age',v:'Can live over 200 years!'},{k:'Head',v:'Uses its massive head to break ice!'}],fun:['🕰️ Can live over 200 years – oldest mammal on Earth!','🧊 Smashes through 60cm of sea ice with its head!','🎵 Has unique songs – each whale has its own melody!']},
+  {id:'damselfish',name:'Damselfish',emoji:'🐠',season:'2',wiki:'Damselfish',habitat:'Tropical coral reefs',diet:'Algae (farmed!)',facts:[{k:'Type',v:'Fish'},{k:'Behaviour',v:'Actually FARMS its own algae!'},{k:'Attitude',v:'Very territorial – attacks bigger fish!'}],fun:['🌾 Farms its own algae garden on the reef!','😤 Tiny but incredibly fierce – will attack much bigger fish!','🐠 Aggressively defends its algae patch from all intruders!']},
+  {id:'humphead-parrotfish',name:'Humphead Parrotfish',emoji:'🐟',season:'2',wiki:'Humphead parrotfish',habitat:'Tropical Indo-Pacific reefs',diet:'Coral, algae',facts:[{k:'Type',v:'Fish'},{k:'Feature',v:'Big bump on its forehead!'},{k:'Role',v:'Creates huge amounts of sand!'}],fun:['💪 Rams into coral with its massive bumpy forehead!','🏖️ Creates tons of white sand every year from eating coral!','😴 Produces a mucus sleeping bag to sleep in each night!']},
+  {id:'leafy-sea-dragon',name:'Leafy Sea Dragon',emoji:'🐲',season:'2',wiki:'Leafy seadragon',habitat:'Southern Australian coasts',diet:'Mysid shrimp, sea lice',facts:[{k:'Type',v:'Fish (related to seahorse!)'},{k:'Appearance',v:'Looks just like seaweed!'},{k:'Home',v:'Only found near Australia!'}],fun:['🌿 Covered in leaf-like growths that make it look exactly like seaweed!','🤝 Like seahorses, dads carry the eggs!','🌏 Only found in the wild near Southern Australia!']},
+  {id:'manatee',name:'Manatee',emoji:'🦭',season:'2',wiki:'Manatee',habitat:'Warm coastal waters & rivers',diet:'Sea grass, algae, water plants',facts:[{k:'Type',v:'Marine Mammal'},{k:'Nickname',v:'"Sea Cow"'},{k:'Cousin',v:'Related to elephants!'}],fun:['🐘 Closest living relative of the elephant!','🐄 Called "sea cows" because they slowly graze on sea grass!','🧙 Thought to have inspired mermaid legends!']},
+  {id:'mimic-octopus',name:'Mimic Octopus',emoji:'🐙',season:'2',wiki:'Mimic octopus',habitat:'Tropical Indo-Pacific',diet:'Small fish, crustaceans',facts:[{k:'Type',v:'Cephalopod'},{k:'Superpower',v:'Mimics 15+ different animals!'},{k:'Trick',v:'Can look exactly like a flounder, lionfish or sea snake!'}],fun:['🎭 Can MIMIC the appearance of over 15 different dangerous animals!','🦁 Impersonates lionfish, sea snakes, and flatfish to scare predators!','🎨 Most intelligent and flexible mimic in the ocean!']},
+  {id:'triggerfish',name:'Triggerfish',emoji:'🐠',season:'2',wiki:'Triggerfish',habitat:'Tropical & subtropical reefs',diet:'Sea urchins, crabs, worms',facts:[{k:'Type',v:'Fish'},{k:'Weapon',v:'Locks first dorsal spine in place!'},{k:'Attitude',v:'Very aggressive – attacks divers!'}],fun:['🔒 First dorsal spine locks in place as a defence!','😤 Actually attacks divers and swimmers who get too close to its nest!','🐚 Can move its eyes independently!']},
+  {id:'saltwater-croc',name:'Saltwater Crocodile',emoji:'🐊',season:'2',wiki:'Saltwater crocodile',habitat:'Southeast Asia & Northern Australia',diet:'Fish, turtles, birds, mammals',facts:[{k:'Type',v:'Reptile'},{k:'Size',v:'Biggest living reptile – 6m!'},{k:'Strength',v:'Strongest bite of any animal!'}],fun:['💪 Has the strongest bite of ANY animal ever measured!','🌊 Perfectly at home in the sea AND rivers!','🏆 Biggest living reptile on Earth!']},
+  {id:'gulper-eel',name:'Gulper Eel',emoji:'🐍',season:'2',wiki:'Pelican eel',habitat:'Deep ocean (500-3000m)',diet:'Fish, crustaceans',facts:[{k:'Type',v:'Deep-sea fish'},{k:'Feature',v:'Jaw opens into a massive pouch!'},{k:'Home',v:'Deep dark ocean only!'}],fun:['😮 Has a huge pelican-pouch jaw that opens enormously wide!','💡 Has a glowing tip on its tail to attract prey in the dark!','🌊 Lives in the deep, dark ocean depths!']},
+  {id:'lionfish',name:'Lionfish',emoji:'🦁',season:'2',wiki:'Lionfish',habitat:'Indo-Pacific coral reefs',diet:'Small fish, shrimp',facts:[{k:'Type',v:'Fish'},{k:'Warning',v:'Venomous spines – beautiful but deadly!'},{k:'Colours',v:'Bright warning colours!'}],fun:['☠️ Venomous spines can cause extremely painful stings!','🎨 Bright red and white stripes warn predators to stay away!','🌍 Has become an invasive species in the Caribbean and Atlantic!']},
+  /* ── SEASON 3 ── */
+  {id:'tardigrade',name:'Water Bear (Tardigrade)',emoji:'🐻',season:'3',wiki:'Tardigrade',habitat:'Everywhere – even space!',diet:'Algae, bacteria, other tardigrades',facts:[{k:'Type',v:'Micro-animal'},{k:'Superpower',v:'Virtually indestructible!'},{k:'Size',v:'Less than 1mm – microscopic!'}],fun:['🚀 Can survive in the vacuum of outer SPACE!','🧊 Can survive being frozen, boiled, dried out, and radiation!','🔬 So tiny they need a microscope to see them!']},
+  {id:'barracuda',name:'Barracuda',emoji:'🐟',season:'3',wiki:'Barracuda',habitat:'Tropical & subtropical seas',diet:'Fish',facts:[{k:'Type',v:'Fish'},{k:'Speed',v:'Attacks at 56 km/h!'},{k:'Teeth',v:'Razor-sharp jagged teeth!'}],fun:['⚡ Ambushes prey at up to 56 km/h!','🦷 Has razor-sharp fang-like teeth!','💎 Attracted to shiny objects – don\'t wear jewellery!']},
+  {id:'cone-snail',name:'Cone Snail',emoji:'🐚',season:'3',wiki:'Cone snail',habitat:'Tropical coral reefs',diet:'Fish, worms, mollusks',facts:[{k:'Type',v:'Mollusk'},{k:'Warning',v:'EXTREMELY venomous!'},{k:'Weapon',v:'Fires a harpoon-like tooth!'}],fun:['☠️ One of the most venomous creatures in the ocean!','🏹 Fires a tiny harpoon filled with venom at its prey!','⚠️ Never pick up a cone snail – any of its 700 species can be deadly!']},
+  {id:'humpback-whale',name:'Humpback Whale',emoji:'🐋',season:'3',wiki:'Humpback whale',habitat:'All oceans',diet:'Krill, small fish',facts:[{k:'Type',v:'Marine Mammal'},{k:'Song',v:'Sings for up to 24 hours!'},{k:'Jump',v:'Breaches – leaps fully out of water!'}],fun:['🎵 Males sing complex songs that can last up to 24 hours!','🌊 Leaps fully out of the water – called "breaching"!','🌍 Migrates up to 16,000 km every year!']},
+  {id:'platypus',name:'Platypus',emoji:'🦆',season:'3',wiki:'Platypus',habitat:'Eastern Australia rivers',diet:'Worms, insect larvae, shrimp',facts:[{k:'Type',v:'Mammal'},{k:'Special',v:'Mammal that lays eggs!'},{k:'Extra',v:'Males have venomous ankle spurs!'}],fun:['🥚 One of the only mammals that LAYS EGGS!','⚡ Males have venomous spurs on their back legs!','🔌 Can detect electrical signals from prey using its bill!']},
+  {id:'mudskipper',name:'Mudskipper',emoji:'🐸',season:'3',wiki:'Mudskipper',habitat:'Mangroves & mudflats',diet:'Insects, crustaceans',facts:[{k:'Type',v:'Fish'},{k:'Superpower',v:'Walks on land using its fins!'},{k:'Breathing',v:'Breathes air through its moist skin!'}],fun:['🚶 Walks on land using its front fins like little arms!','💨 Can breathe through its skin as long as it stays moist!','🐠 Climbs trees to bask in the sun – a fish that climbs trees!']},
+  {id:'immortal-jellyfish',name:'Immortal Jellyfish',emoji:'🪼',season:'3',wiki:'Turritopsis dohrnii',habitat:'Mediterranean & Pacific',diet:'Plankton, fish eggs',facts:[{k:'Type',v:'Cnidarian'},{k:'Superpower',v:'Can live FOREVER – resets to baby!'},{k:'Size',v:'Only 4-5mm small!'}],fun:['♾️ Can revert back to its baby form and start its life AGAIN!','🧬 Could theoretically be biologically immortal!','🔬 Only 4-5mm – tiny but potentially eternal!']},
+  {id:'sea-skater',name:'Sea Skater (Sea Strider)',emoji:'🪲',season:'3',wiki:'Halobates',habitat:'Open ocean surface',diet:'Plankton, dead insects',facts:[{k:'Type',v:'Insect (a true sea insect!)'},{k:'Home',v:'Lives on the open ocean surface!'},{k:'Special',v:'Only truly oceanic insect!'}],fun:['🐛 One of the ONLY insects that lives on the open ocean!','🏄 Walks on the water surface using surface tension!','🥚 Lays eggs on floating objects like feathers and plastic!']},
+  {id:'siphonophore',name:'Siphonophore',emoji:'🌊',season:'3',wiki:'Siphonophore',habitat:'Deep & open ocean',diet:'Fish, crustaceans',facts:[{k:'Type',v:'Colonial organism (Cnidarian)'},{k:'Size',v:'Can grow to 50 metres!'},{k:'Special',v:'Made of thousands of individual animals!'}],fun:['😮 Is actually made of THOUSANDS of individual animals working as one!','📏 Some grow to 50 metres – longer than a blue whale!','💡 Bioluminescent – glows in the dark!']},
+  {id:'lions-mane',name:"Lion's Mane Jellyfish",emoji:'🦁',season:'3',wiki:"Lion's mane jellyfish",habitat:'Cold Arctic & Pacific',diet:'Fish, plankton, other jellyfish',facts:[{k:'Type',v:'Cnidarian'},{k:'Size',v:'Biggest jellyfish – bell up to 2m!'},{k:'Tentacles',v:'Over 1200 tentacles, 37m long!'}],fun:['📏 Can have tentacles over 37 metres long!','🦁 Named for its shaggy, mane-like appearance!','❄️ Prefers cold Arctic and North Pacific waters!']},
+  {id:'pelican',name:'Pelican',emoji:'🐦',season:'3',wiki:'Pelican',habitat:'Coasts worldwide',diet:'Fish',facts:[{k:'Type',v:'Bird'},{k:'Pouch',v:'Holds up to 13 litres of water & fish!'},{k:'Fishing',v:'Scoops fish in enormous bill pouch!'}],fun:['👄 Throat pouch holds more water than its stomach!','🤿 Dives from height to scoop up fish!','🌊 Works with other pelicans to herd fish into shallow water!']},
+  {id:'hammerhead',name:'Hammerhead Shark',emoji:'🦈',season:'3',wiki:'Hammerhead shark',habitat:'Warm coastal & offshore waters',diet:'Fish, rays, squid',facts:[{k:'Type',v:'Shark'},{k:'Head',v:'Wide hammer-shaped head!'},{k:'Senses',v:'Eyes on each end see all around!'}],fun:['🔨 Its wide hammer-shaped head acts like a metal detector for prey!','👀 Eyes at each end give nearly 360-degree vision!','🌊 Often seen in large groups called schools!']},
+  {id:'red-rock-crab',name:'Red Rock Crab',emoji:'🦀',season:'3',wiki:'Red rock crab',habitat:'Pacific rocky coasts',diet:'Algae, carrion, mollusks',facts:[{k:'Type',v:'Crustacean'},{k:'Colour',v:'Bright red – like the rocks it hides on!'},{k:'Claws',v:'Strong claws for opening shells!'}],fun:['🔴 Bright red colour helps it blend in with reddish rock pools!','💪 Strong claws can crack open shells with ease!','🦀 Often found in huge numbers in rocky intertidal zones!']},
+  {id:'sea-pig',name:'Sea Pig',emoji:'🐷',season:'3',wiki:'Scotoplanes',habitat:'Deep ocean floor (1000-5000m)',diet:'Organic particles in mud',facts:[{k:'Type',v:'Sea cucumber (holothurian)'},{k:'Appearance',v:'Pink, chubby, walks on tube feet!'},{k:'Home',v:'Deep ocean floor!'}],fun:['🐷 Looks exactly like a little pink pig walking on the sea floor!','🚶 Walks on enlarged tube feet across the muddy deep ocean!','💩 Eats mud to extract any tiny food particles!']},
+  {id:'sea-sponge',name:'Sea Sponge',emoji:'🧽',season:'3',wiki:'Sea sponge',habitat:'All oceans, all depths',diet:'Bacteria, organic particles',facts:[{k:'Type',v:'Animal (Porifera)'},{k:'Special',v:'Simplest animal with no organs!'},{k:'Role',v:'Filters huge amounts of seawater!'}],fun:['🚰 One sponge can filter a thousand litres of water a day!','🧬 Has no brain, nerves, or organs – simplest animal!','💊 Scientists find incredible medicines inside sponges!']},
+  {id:'loggerhead-turtle',name:'Loggerhead Sea Turtle',emoji:'🐢',season:'3',wiki:'Loggerhead sea turtle',habitat:'Atlantic, Pacific, Indian Oceans',diet:'Crabs, clams, jellyfish, fish',facts:[{k:'Type',v:'Reptile'},{k:'Name',v:'Named for its very large head!'},{k:'Head',v:'Massive head with powerful jaws!'}],fun:['💪 Has such powerful jaws it can crack open shellfish and crabs!','🧭 Uses Earth\'s magnetic field to navigate thousands of miles!','🐢 Returns to the EXACT beach where it was born to lay eggs!']},
+  {id:'harbor-seal',name:'Harbor Seal',emoji:'🦭',season:'3',wiki:'Harbour seal',habitat:'Northern Atlantic & Pacific coasts',diet:'Fish, squid, crustaceans',facts:[{k:'Type',v:'Marine Mammal'},{k:'Sleep',v:'Sleeps bobbing vertically in water!'},{k:'Whiskers',v:'Whiskers detect water vibrations!'}],fun:['💤 Sleeps floating upright in the water like a "bottling" buoy!','🐟 Whiskers can detect tiny water vibrations from passing fish!','🌡️ Have a thick layer of blubber to stay warm in cold waters!']},
+  {id:'yeti-crab',name:'Yeti Crab',emoji:'🦀',season:'3',wiki:'Yeti crab',habitat:'Deep Pacific hydrothermal vents',diet:'Bacteria grown on its own arms!',facts:[{k:'Type',v:'Crustacean'},{k:'Arms',v:'Furry-looking arms covered in bacteria!'},{k:'Home',v:'Hydrothermal vents only!'}],fun:['🧙 Named for its white fur-like bacterial covering on its arms!','🌋 Lives next to scalding hydrothermal vents on the ocean floor!','🌾 Actually FARMS bacteria on its own body as food!']},
+  /* ── SEASON 4 ── */
+  {id:'mantis-shrimp',name:'Mantis Shrimp',emoji:'🦐',season:'4',wiki:'Mantis shrimp',habitat:'Tropical coral reefs',diet:'Fish, crabs, mollusks',facts:[{k:'Type',v:'Crustacean'},{k:'Punch',v:'Hits at 80 km/h – like a bullet!'},{k:'Eyes',v:'16 colour receptors (humans have 3!)'}],fun:['👊 Can punch with the force of a bullet – breaks aquarium glass!','🌈 Has 16 types of colour vision – humans only have 3!','⚡ Punch creates a shockwave that stuns prey even if it misses!']},
+  {id:'poison-dart-frog',name:'Poison Dart Frog',emoji:'🐸',season:'4',wiki:'Poison dart frog',habitat:'Central & South American rainforests',diet:'Ants, mites, termites',facts:[{k:'Type',v:'Amphibian'},{k:'Poison',v:'Skin is extremely toxic!'},{k:'Colour',v:'Bright colours = warning of poison!'}],fun:['🌈 The brighter the colours, the MORE poisonous it is!','☠️ One golden dart frog has enough poison for 10 humans!','🌿 Gets its poison from the toxic insects it eats!']},
+  {id:'sea-turtle',name:'Sea Turtle',emoji:'🐢',season:'4',wiki:'Sea turtle',habitat:'Tropical & subtropical oceans',diet:'Jellyfish, sea grass, algae',facts:[{k:'Type',v:'Reptile'},{k:'Age',v:'Can live 80+ years!'},{k:'Navigation',v:'Uses Earth\'s magnetic field!'}],fun:['🧭 Navigates using Earth\'s magnetic field like a GPS!','🌍 Swims thousands of km back to their birth beach to lay eggs!','😴 Can hold their breath for 7 hours while sleeping!']},
+  {id:'tree-lobster',name:'Tree Lobster',emoji:'🦞',season:'4',wiki:'Dryococelus australis',habitat:'Ball\'s Pyramid Island',diet:'Plants, leaves',facts:[{k:'Type',v:'Insect (walking stick!)'},{k:'Status',v:'Thought extinct – rediscovered in 2001!'},{k:'Home',v:'Only one tiny island in the world!'}],fun:['😱 Was thought to be EXTINCT – rediscovered in 2001!','🏝️ Only lives on one tiny remote rock island in the ocean!','🦞 Looks like a small lobster but is actually an insect!']},
+  {id:'convict-fish',name:'Convict Fish (Striped Catfish)',emoji:'🐟',season:'4',wiki:'Striped catfish',habitat:'Indo-Pacific reef areas',diet:'Algae, small invertebrates',facts:[{k:'Type',v:'Fish'},{k:'Stripes',v:'Black and white stripes – like a convict!'},{k:'Schooling',v:'Forms enormous rotating schools!'}],fun:['⚫⚪ Named for its black and white prison-stripe pattern!','🌀 Young fish swim in tight rotating balls for protection!','🔬 Mimics venomous catfish appearance to stay safe!']},
+  {id:'burmese-python',name:'Burmese Python',emoji:'🐍',season:'4',wiki:'Burmese python',habitat:'Southeast Asia & Everglades',diet:'Small mammals, birds',facts:[{k:'Type',v:'Reptile'},{k:'Size',v:'Up to 5.7m – one of world\'s longest snakes!'},{k:'Problem',v:'Invasive species in Florida Everglades!'}],fun:['📏 One of the six longest snakes in the world at nearly 6 metres!','🌍 Has become an invasive species taking over the Florida Everglades!','🐊 Has been known to try to eat American alligators!']},
+  {id:'crayfish',name:'Crayfish (Crawfish)',emoji:'🦞',season:'4',wiki:'Crayfish',habitat:'Freshwater streams & rivers',diet:'Plants, insects, worms, snails',facts:[{k:'Type',v:'Crustacean'},{k:'Home',v:'Freshwater streams & rivers'},{k:'Fun',v:'Like miniature lobsters!'}],fun:['🦞 Look exactly like tiny lobsters but live in freshwater!','♻️ Help keep rivers clean by eating dead matter!','🦀 Can walk forward AND backward using their many legs!']},
+  {id:'violet-snail',name:'Surfing Snails (Violet Sea Snail)',emoji:'🐌',season:'4',wiki:'Janthina janthina',habitat:'Open ocean surface',diet:'Portuguese man o\' war',facts:[{k:'Type',v:'Mollusk'},{k:'Trick',v:'Makes a raft of bubbles to float on!'},{k:'Diet',v:'Eats the venomous man o\' war!'}],fun:['🫧 Makes a raft of mucus bubbles to float and surf on the ocean!','😮 Eats the incredibly venomous Portuguese man o\' war!','🏄 Spends its entire life surfing on the open ocean surface!']},
+  {id:'alligator',name:'American Alligator',emoji:'🐊',season:'4',wiki:'American alligator',habitat:'US freshwater swamps & rivers',diet:'Fish, turtles, birds, mammals',facts:[{k:'Type',v:'Reptile'},{k:'Ancient',v:'Unchanged for 150 million years!'},{k:'Strength',v:'Can stay underwater 2 hours!'}],fun:['🦕 Evolved 150 million years ago and barely changed since!','💤 Can stay completely still underwater for 2 hours!','🐣 Mums protect their eggs and babies – very caring parents!']},
+  {id:'bomber-worm',name:'Bomber Worm (Swima bombiviridis)',emoji:'🪱',season:'4',wiki:'Swima bombiviridis',habitat:'Deep Pacific ocean (1800-3700m)',diet:'Organic matter',facts:[{k:'Type',v:'Polychaete worm'},{k:'Weapon',v:'Drops glowing green bombs to escape!'},{k:'Home',v:'Deep ocean floor!'}],fun:['💚 Drops bioluminescent glowing green "bombs" to distract predators!','🌊 Lives in the pitch-black deep Pacific ocean!','🔬 Was only discovered by scientists in 2009!']},
+  {id:'flamingo',name:'Flamingo',emoji:'🦩',season:'4',wiki:'Flamingo',habitat:'Shallow lakes & coastal lagoons',diet:'Algae, brine shrimp',facts:[{k:'Type',v:'Bird'},{k:'Colour',v:'Pink from the food they eat!'},{k:'Balance',v:'Stands on one leg to stay warm!'}],fun:['🍤 Gets its pink colour from eating pink shrimp and algae!','🦵 Stands on one leg to conserve body heat!','🔄 Eats with its head UPSIDE DOWN, filtering water through its beak!']},
+  {id:'grouper',name:'Grouper Fish',emoji:'🐟',season:'4',wiki:'Grouper',habitat:'Tropical & subtropical reefs',diet:'Fish, squid, crustaceans',facts:[{k:'Type',v:'Fish'},{k:'Hunting',v:'Teams up with moray eels to hunt!'},{k:'Special',v:'Can change sex from female to male!'}],fun:['🤝 Teams up with moray eels – they signal to each other while hunting!','🔄 All groupers are born female and some become male later!','🐟 Can swallow prey whole in a rapid-fire gulp!']},
+  {id:'hippo',name:'Hippopotamus',emoji:'🦛',season:'4',wiki:'Hippopotamus',habitat:'Sub-Saharan African rivers',diet:'Grass',facts:[{k:'Type',v:'Mammal'},{k:'Cousin',v:'Closest relative of whales!'},{k:'Sunscreen',v:'Sweats red "blood sweat" as sunscreen!'}],fun:['🐳 The hippo\'s closest relative is the WHALE!','🔴 Sweats a red fluid that acts as natural sunscreen and antibiotic!','😮 Despite their size, hippos can run 30 km/h on land!']},
+  {id:'sea-snake-yellow',name:'Yellow-bellied Sea Snake',emoji:'🐍',season:'4',wiki:'Yellow-bellied sea snake',habitat:'Tropical Pacific & Indian Oceans',diet:'Small fish',facts:[{k:'Type',v:'Reptile (venomous)'},{k:'Colour',v:'Black on top, bright yellow below!'},{k:'Range',v:'Most widely distributed sea snake!'}],fun:['⚠️ One of the most venomous snakes in the world!','🌊 Most widespread sea snake – found across huge stretches of ocean!','🏄 Floats on the ocean surface using its flat paddle tail!']},
+  {id:'spinner-dolphin',name:'Spinner Dolphin',emoji:'🐬',season:'4',wiki:'Spinner dolphin',habitat:'Tropical & subtropical oceans',diet:'Fish, squid, shrimp',facts:[{k:'Type',v:'Marine Mammal'},{k:'Trick',v:'Spins in the air up to 7 times!'},{k:'Social',v:'Live in groups of 1000+!'}],fun:['🌀 Leaps and SPINS up to 7 times in the air before splashing back!','🎭 No one knows exactly WHY they spin – maybe for fun!','👥 Live in enormous super-pods of over 1000 dolphins!']},
+  {id:'coelacanth',name:'Coelacanth',emoji:'🐟',season:'4',wiki:'Coelacanth',habitat:'Deep Indian Ocean & Indonesia',diet:'Fish, squid, eels',facts:[{k:'Type',v:'Fish'},{k:'Ancient',v:'Living fossil – 400 million years old!'},{k:'Status',v:'Thought extinct until 1938!'}],fun:['🦕 A living fossil – nearly unchanged for 400 million years!','😱 Was thought to be extinct for 65 million years – found alive in 1938!','🐾 Its fins move like legs – may be related to first land vertebrates!']},
+  {id:'arctic-fox',name:'Arctic Fox',emoji:'🦊',season:'4',wiki:'Arctic fox',habitat:'Arctic tundra & sea ice',diet:'Lemmings, birds, berries, fish',facts:[{k:'Type',v:'Mammal'},{k:'Coat',v:'Changes colour with the seasons!'},{k:'Cold',v:'Survives -70°C!'}],fun:['🎨 Coat turns white in winter and brown in summer for camouflage!','🧊 Can survive temperatures of -70°C!','👂 Listens through snow to find and pounce on mice underneath!']},
+  {id:'emperor-penguin',name:'Emperor Penguin',emoji:'🐧',season:'4',wiki:'Emperor penguin',habitat:'Antarctica',diet:'Fish, squid, krill',facts:[{k:'Type',v:'Bird'},{k:'Dive',v:'Dives up to 534m deep!'},{k:'Cold',v:'Huddles to survive -60°C winds!'}],fun:['🤗 Huddles in giant groups to stay warm in -60°C Antarctic blizzards!','🤿 Deepest diving bird – down to 534 metres!','👨 Dads balance the egg on their feet for 65 days without food!']},
+  {id:'tiger-shark',name:'Tiger Shark',emoji:'🦈',season:'4',wiki:'Tiger shark',habitat:'Tropical & subtropical coasts',diet:'Fish, turtles, rays, birds – almost anything!',facts:[{k:'Type',v:'Shark'},{k:'Diet',v:'Will eat ANYTHING – even rubbish!'},{k:'Stripes',v:'Has tiger-like stripes when young!'}],fun:['🍽️ Known as the ocean\'s dustbin – eats licence plates, clothes, and tin cans!','🐯 Has tiger-like stripes as a young shark!','🦷 Has serrated, saw-like teeth perfect for cutting through shells!']},
+  {id:'coconut-octopus',name:'Coconut Octopus',emoji:'🐙',season:'4',wiki:'Coconut octopus',habitat:'Tropical Indo-Pacific sandy sea floors',diet:'Small crustaceans, clams',facts:[{k:'Type',v:'Cephalopod'},{k:'Tool use',v:'Uses coconut shells as a portable home!'},{k:'Brains',v:'One of the most intelligent invertebrates!'}],fun:['🥥 Collects coconut shells and CARRIES them as a portable house!','🧠 One of the only invertebrates known to use tools!','🎭 Can camouflage itself to look like a clump of coconut shells!']},
+  {id:'ocean-sunfish',name:'Ocean Sunfish (Mola Mola)',emoji:'🐟',season:'4',wiki:'Ocean sunfish',habitat:'Tropical & temperate oceans',diet:'Jellyfish, squid, small fish',facts:[{k:'Type',v:'Fish'},{k:'Weight',v:'Heaviest bony fish – up to 2,300kg!'},{k:'Appearance',v:'Looks like just a giant swimming head!'}],fun:['😲 Looks like a swimming head – its back fin never grew properly!','🏆 The heaviest bony fish in the world at over 2 tonnes!','☀️ Sunbathes flat on the water surface to warm up after deep dives!']}
+];
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function renderCrewGrid(){
+  const g=document.getElementById('crew-grid');
+  characters.forEach(c=>{
+    const el=document.createElement('div');
+    el.className='card';el.setAttribute('tabindex','0');
+    el.setAttribute('role','button');el.setAttribute('aria-label','Open '+c.name+' report');
+    el.innerHTML=`<div class="card-img">${SVG[c.svgKey]}</div><div class="card-name">${c.name}</div><div class="card-sub">${c.role}</div>`;
+    el.addEventListener('click',()=>openCharReport(c));
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCharReport(c);}});
+    g.appendChild(el);
+  });
+}
+
+function renderCreaturesGrid(){
+  const g=document.getElementById('creatures-grid');
+  creatures.forEach(cr=>{
+    const el=document.createElement('div');
+    el.className='card';el.id='card-'+cr.id;el.setAttribute('tabindex','0');
+    el.setAttribute('role','button');el.setAttribute('aria-label','Open creature report for '+cr.name);
+    el.dataset.season=cr.season;el.dataset.name=cr.name.toLowerCase();
+    el.innerHTML=`<span class="season-dot s${cr.season}-dot"></span><span class="card-emoji">${cr.emoji}</span><div class="card-name">${cr.name}</div><div class="card-sub">Season ${cr.season}</div>`;
+    el.addEventListener('click',()=>openCreatureReport(cr));
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCreatureReport(cr);}});
+    g.appendChild(el);
+  });
+}
+
+/* ============================================================
+   OPEN REPORTS
+   ============================================================ */
+function openCharReport(c){
+  const factsHTML=c.facts.map(f=>`<div class="fact-row"><span class="fact-key">${f.k}:</span><span class="fact-val">${f.v}</span></div>`).join('');
+  const funHTML=c.funFacts.map(f=>`<li>${f}</li>`).join('');
+  document.getElementById('rpt-content').innerHTML=`
+    <div class="rpt-badge">🧭 Octonauts Report</div>
+    <div class="rpt-header">
+      <div class="rpt-photo" style="background:rgba(0,200,216,.1);">${SVG[c.svgKey]}</div>
+      <div class="rpt-title-block">
+        <div class="rpt-name">${c.name}</div>
+        <div class="rpt-species">${c.species}</div>
+        <div class="rpt-role">${c.role}</div>
+      </div>
+    </div>
+    <div class="rpt-desc">${c.desc}</div>
+    <div class="rpt-section"><div class="rpt-section-title">📋 Crew File</div>${factsHTML}</div>
+    <div class="rpt-section"><div class="rpt-section-title">🌟 Amazing Facts!</div><ul class="fun-list">${funHTML}</ul></div>
+    <div class="rpt-catchphrase">${c.quote}</div>
+    <div class="rpt-buttons"><button class="print-btn" onclick="printPage('${c.id}','char')">🖨️ Print as Colouring Page!</button></div>`;
+  openOverlay();
+}
+
+async function openCreatureReport(cr){
+  const factsHTML=cr.facts.map(f=>`<div class="fact-row"><span class="fact-key">${f.k}:</span><span class="fact-val">${f.v}</span></div>`).join('');
+  const funHTML=cr.fun.map(f=>`<li>${f}</li>`).join('');
+  document.getElementById('rpt-content').innerHTML=`
+    <div class="rpt-badge">🐠 Creature Report</div>
+    <div class="rpt-header">
+      <div class="rpt-photo" id="cr-photo"><div class="loading-spin"></div></div>
+      <div class="rpt-title-block">
+        <div class="rpt-name">${cr.name}</div>
+        <div class="rpt-species">${cr.habitat}</div>
+        <div class="rpt-role">Season ${cr.season} · Diet: ${cr.diet}</div>
+      </div>
+    </div>
+    <div class="rpt-section"><div class="rpt-section-title">📋 Creature File</div>${factsHTML}</div>
+    <div class="rpt-section"><div class="rpt-section-title">🌟 Amazing Facts!</div><ul class="fun-list">${funHTML}</ul></div>
+    <div class="rpt-catchphrase">${cr.emoji} ${cr.name} – Season ${cr.season} Creature Report! ${cr.emoji}</div>
+    <div class="rpt-buttons"><button class="print-btn" onclick="printPage('${cr.id}','creature')">🖨️ Print as Colouring Page!</button></div>`;
+  openOverlay();
+  // Fetch Wikipedia image
+  try{
+    const res=await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cr.wiki)}`);
+    const data=await res.json();
+    const ph=document.getElementById('cr-photo');
+    if(ph){
+      if(data.thumbnail?.source){
+        const src=data.thumbnail.source.replace(/\/\d+px-/,'/400px-');
+        ph.innerHTML=`<img src="${src}" alt="${cr.name}" loading="lazy" onerror="this.parentElement.innerHTML='<span class=emoji-big>${cr.emoji}</span>'">`;
+      } else {
+        ph.innerHTML=`<span class="emoji-big">${cr.emoji}</span>`;
+      }
+    }
+  } catch(e){
+    const ph=document.getElementById('cr-photo');
+    if(ph) ph.innerHTML=`<span class="emoji-big">${cr.emoji}</span>`;
+  }
+}
+
+function openOverlay(){
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('rpt-panel').scrollTop=0;
+  document.body.style.overflow='hidden';
+}
+
+function closeReport(){
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+document.getElementById('overlay').addEventListener('click',e=>{
+  if(e.target===document.getElementById('overlay')) closeReport();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape') closeReport();});
+
+/* ============================================================
+   TAB / SEASON / SEARCH
+   ============================================================ */
+function showTab(name){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-selected','false');});
+  document.getElementById('section-'+name).classList.add('active');
+  const btn=document.getElementById('tab-'+name);
+  btn.classList.add('active');btn.setAttribute('aria-selected','true');
+}
+
+let activeSeason='all';
+function filterSeason(s){
+  activeSeason=s;
+  document.querySelectorAll('.season-btn').forEach(b=>b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  applyFilters();
+}
+function searchCreatures(q){applyFilters(q.toLowerCase());}
+function applyFilters(q=''){
+  document.querySelectorAll('#creatures-grid .card').forEach(el=>{
+    const seasonMatch=activeSeason==='all'||el.dataset.season===activeSeason;
+    const nameMatch=!q||el.dataset.name.includes(q);
+    el.classList.toggle('card-hidden',!(seasonMatch&&nameMatch));
+  });
+}
+
+/* ============================================================
+   PRINT AS COLOURING PAGE
+   ============================================================ */
+function printPage(id, type){
+  let item, svgHtml='', photoSrc='', isChar=(type==='char');
+  if(isChar){
+    item=characters.find(c=>c.id===id);
+    svgHtml=SVG[item.svgKey];
+  } else {
+    item=creatures.find(c=>c.id===id);
+    const ph=document.getElementById('cr-photo');
+    const img=ph?ph.querySelector('img'):null;
+    photoSrc=img?img.src:'';
+  }
+  const factsHTML=item.facts.map(f=>`<tr><td style="font-weight:800;padding:5px 12px 5px 0;font-size:13px;color:#555;">${f.k}:</td><td style="padding:5px 0;font-size:13px;">${f.v}</td></tr>`).join('');
+  const funHTML=(isChar?item.funFacts:item.fun).map(f=>`<li>${f.replace(/[^\x00-\x7F]/g,'')}</li>`).join('');
+  const strippedSvg=svgHtml.replace(/fill="(?!none)[^"]*"/g,'fill="white"').replace(/stroke="[^"]*"/g,'stroke="#333"');
+
+  const imgBlock=isChar
+    ? `<div class="art-box">${strippedSvg}</div>`
+    : (photoSrc
+        ? `<div class="photo-box"><img src="${photoSrc}" style="width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(4) brightness(1.3);" alt="${item.name}"></div>`
+        : `<div class="art-box" style="font-size:5rem;display:flex;align-items:center;justify-content:center;">${item.emoji}</div>`);
+
+  const win=window.open('','_blank');
+  win.document.write(`<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8"><title>${isChar?'Octonauts Report':'Creature Report'} – ${item.name}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Nunito',sans-serif;background:white;color:#111;padding:22px;}
+    .page{max-width:680px;margin:0 auto;}
+    .hdr{display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #111;padding-bottom:10px;margin-bottom:16px;}
+    .brand{font-family:'Fredoka One',cursive;font-size:1.9rem;letter-spacing:3px;color:#111;}
+    .badge-p{font-family:'Fredoka One',cursive;font-size:.78rem;letter-spacing:2px;border:2px solid #111;padding:3px 12px;border-radius:50px;}
+    .main-row{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px;}
+    .art-box{width:200px;height:200px;border:2.5px solid #333;border-radius:14px;display:flex;align-items:center;justify-content:center;padding:12px;background:white;flex-shrink:0;}
+    .art-box svg *{fill:white;stroke:#333;stroke-width:1.5px;}
+    .photo-box{width:200px;height:200px;border:2.5px solid #333;border-radius:14px;overflow:hidden;flex-shrink:0;}
+    .info{flex:1;min-width:180px;}
+    h1{font-family:'Fredoka One',cursive;font-size:1.75rem;color:#111;margin-bottom:4px;}
+    .sub-line{font-size:.9rem;font-weight:700;color:#555;margin-bottom:12px;}
+    table{width:100%;border-collapse:collapse;margin-bottom:10px;}
+    .color-lbl{font-family:'Fredoka One',cursive;font-size:.95rem;text-align:center;border:2px dashed #aaa;padding:7px;border-radius:10px;color:#999;margin-top:8px;}
+    .desc-box{background:#f7f7f7;border-left:4px solid #333;padding:9px 12px;border-radius:0 10px 10px 0;font-size:.88rem;line-height:1.6;margin-bottom:12px;}
+    .fun-sec{border-top:2px solid #ddd;padding-top:10px;margin-top:4px;}
+    .fun-sec h3{font-family:'Fredoka One',cursive;font-size:.95rem;margin-bottom:7px;}
+    .fun-sec ul{padding-left:18px;}
+    .fun-sec li{font-size:.82rem;margin-bottom:4px;}
+    .footer{margin-top:16px;border-top:2px solid #333;padding-top:10px;display:flex;justify-content:space-between;font-size:.75rem;color:#888;}
+    .print-now{font-family:'Fredoka One',cursive;display:block;margin:0 auto 14px;padding:8px 22px;background:#06d6a0;color:white;border:none;border-radius:50px;font-size:1rem;cursor:pointer;}
+    @media print{.print-now{display:none;}}
+  </style></head><body>
+  <div class="page">
+    <div class="hdr">
+      <div class="brand">OCTONAUTS</div>
+      <div style="font-size:.7rem;font-weight:800;letter-spacing:2px;color:#666;">EXPLORE · RESCUE · PROTECT</div>
+      <div class="badge-p">${isChar?'CREW REPORT':'CREATURE REPORT'}</div>
+    </div>
+    <button class="print-now" onclick="window.print()">🖨️ Print This Colouring Page!</button>
+    <div class="main-row">
+      ${imgBlock}
+      <div class="info">
+        <h1>${item.name}</h1>
+        <div class="sub-line">${isChar?item.species:item.habitat}</div>
+        <table>${factsHTML}</table>
+        <div class="color-lbl">🎨 Colour me in!</div>
+      </div>
+    </div>
+    <div class="desc-box">${(isChar?item.desc:'Season '+(item.season)+' Creature · Diet: '+item.diet).replace(/[^\x00-\x7F]/g,'')}</div>
+    <div class="fun-sec"><h3>Amazing Facts!</h3><ul>${funHTML}</ul></div>
+    <div class="footer"><span>Octonauts HQ Dashboard</span><span style="font-family:'Fredoka One',cursive;font-size:.9rem;letter-spacing:2px;">EXPLORE! RESCUE! PROTECT!</span><span>Season ${isChar?'All':item.season}</span></div>
+  </div></body></html>`);
+  win.document.close();
+}
+
+/* ============================================================
+   BUBBLES
+   ============================================================ */
+function makeBubbles(){
+  for(let i=0;i<20;i++){
+    const b=document.createElement('div');b.className='bubble';
+    const s=8+Math.random()*44;
+    b.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${9+Math.random()*20}s;animation-delay:${Math.random()*22}s;`;
+    document.body.appendChild(b);
+  }
+}
+
+/* INIT */
+renderCrewGrid();
+renderCreaturesGrid();
+makeBubbles();
+</script>
+</body>
+</html>
